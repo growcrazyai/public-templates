@@ -86,7 +86,7 @@ e2e:
     set -euo pipefail
     MONGODB_URI='{{mongodb_uri}}' BIND_ADDR='{{backend_addr}}' ./target/debug/server &
     backend=$!
-    (cd web && PORT='{{frontend_port}}' HOSTNAME=127.0.0.1 node .next/standalone/server.js) &
+    (cd web && PORT='{{frontend_port}}' HOSTNAME=0.0.0.0 node .next/standalone/server.js) &
     frontend=$!
     trap 'kill "$backend" "$frontend" 2>/dev/null || true' EXIT
     FRONTEND_ORIGIN='{{frontend_origin}}' BACKEND_ORIGIN='{{backend_origin}}' node e2e/smoke.mjs
