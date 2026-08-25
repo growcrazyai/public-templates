@@ -10,7 +10,7 @@ const CONTENT_SECURITY_POLICY = [
   "font-src 'self'",
   "connect-src 'self'",
   "object-src 'none'",
-  "frame-ancestors 'none'",
+  "frame-ancestors 'self' https://growcrazy.ai",
   "base-uri 'self'",
   "form-action 'self'",
 ].join("; ");

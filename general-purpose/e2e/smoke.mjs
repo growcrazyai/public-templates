@@ -49,7 +49,10 @@ assert(html.includes(seeded), 'the page shows the seeded note through the server
 console.log('security headers:');
 const csp = page.headers.get('content-security-policy') ?? '';
 assert(csp.includes("default-src 'self'"), 'the content security policy is declared');
-assert(csp.includes("frame-ancestors 'none'"), 'the policy refuses framing');
+assert(
+  csp.includes("frame-ancestors 'self' https://growcrazy.ai"),
+  'the policy admits framing only by the product origins',
+);
 assert(page.headers.get('x-content-type-options') === 'nosniff', 'content types are not sniffed');
 assert((page.headers.get('referrer-policy') ?? '') !== '', 'a referrer policy is declared');
 
