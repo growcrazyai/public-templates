@@ -1,0 +1,8 @@
+{
+  "services": [
+    {
+      "command": "just serve",
+      "port": 3000
+    }
+  ]
+}

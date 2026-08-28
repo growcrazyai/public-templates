@@ -96,6 +96,22 @@ audit:
     cargo-deny check advisories licenses sources
     cd web && npm audit
 
+# The supervised service the workspace declares: the platform starts it on the
+# injected PORT and keeps it alive. Build first, then serve in the foreground —
+# supervision owns the lifecycle, so never daemonize.
+serve:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    port="${PORT:?the supervised service is started with its declared port injected}"
+    just deps
+    just build-backend
+    just build-frontend
+    just store-up
+    MONGODB_URI='{{mongodb_uri}}' BIND_ADDR='{{backend_addr}}' ./target/debug/server &
+    backend=$!
+    trap 'kill "$backend" 2>/dev/null || true' EXIT
+    cd web && PORT="$port" HOSTNAME=0.0.0.0 node .next/standalone/server.js
+
 # The inner loop: watch-mode convenience, never the gate.
 dev:
     #!/usr/bin/env bash
