@@ -40,8 +40,8 @@ class DevelopmentSourceTests(unittest.TestCase):
                     build = component["build"]["dev-loop"]
                     self.assertEqual(build["build_cmd"], f"just pack-{name}")
                     destination = build["build_destination"].removeprefix("file://")
-                    self.assertIn(destination, build["build_inputs"]["exclude"])
-                    self.assertIn("justfile", build["build_inputs"]["include"])
+                    self.assertIn(destination, component["watch"]["exclude"])
+                    self.assertIn("justfile", component["watch"]["include"])
                     self.assertTrue((root / component["version_file"]).is_file())
 
     def test_product_topology_and_shared_host_equal_line(self):
@@ -63,10 +63,9 @@ class DevelopmentSourceTests(unittest.TestCase):
                 for component in config.values():
                     if not isinstance(component, dict):
                         continue
-                    for build in component["build"].values():
-                        included = build["build_inputs"]["include"]
-                        self.assertIn("shell.nix", included)
-                        self.assertIn("sdlc.toml", included)
+                    included = component["watch"]["include"]
+                    self.assertIn("shell.nix", included)
+                    self.assertIn("sdlc.toml", included)
 
     def test_real_pack_recipes_contain_only_launchers(self):
         for line, root in UNITS:

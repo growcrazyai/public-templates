@@ -24,8 +24,9 @@ def violations(root: Path) -> list[str]:
                 faults.append(f"law-1 {name}: bundle must build independently of quality gates")
             continue
         build = builds.get("dev-loop", {})
-        includes = build.get("build_inputs", {}).get("include", [])
-        excludes = build.get("build_inputs", {}).get("exclude", [])
+        watch = component.get("watch", {})
+        includes = watch.get("include", [])
+        excludes = watch.get("exclude", [])
         if "justfile" not in includes:
             faults.append(f"law-3 {name}: launcher inputs must include justfile")
         if build.get("build_cmd") != f"just pack-{name}":
