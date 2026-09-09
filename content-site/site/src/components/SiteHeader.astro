@@ -1,0 +1,48 @@
+---
+import PrimaryNav from "./PrimaryNav.astro";
+import ThemeToggle from "./ThemeToggle.astro";
+---
+
+<header>
+  <div class="header-inner container">
+    <a class="wordmark" href="/" aria-label="Field Notes home"
+      ><span>FIELD</span><span>NOTES</span></a
+    >
+    <div class="actions"><PrimaryNav /><ThemeToggle /></div>
+  </div>
+</header>
+<style>
+  header {
+    border-bottom: 1px solid var(--border);
+  }
+  .header-inner {
+    min-height: 5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+  .wordmark {
+    display: grid;
+    line-height: 0.78;
+    font-weight: 850;
+    letter-spacing: -0.06em;
+    text-decoration: none;
+  }
+  .wordmark span:last-child {
+    color: var(--accent);
+  }
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  @media (max-width: 38rem) {
+    .header-inner {
+      min-height: 4rem;
+    }
+    .actions {
+      gap: 0;
+    }
+  }
+</style>

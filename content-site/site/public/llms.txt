@@ -1,0 +1,10 @@
+# Field Notes
+
+Field Notes is an editorial collection about observation, practice, and stewardship in shared systems.
+
+Canonical home: https://fieldnotes.example/
+Article archive: https://fieldnotes.example/articles/
+Topics: /topics/observation/, /topics/practice/, /topics/stewardship/
+Syndication: https://fieldnotes.example/rss.xml
+
+Articles open with a concise "In brief" summary and use question-shaped headings so their claims can be extracted with context.

@@ -1,0 +1,59 @@
+---
+interface Stat {
+  value: string;
+  label: string;
+}
+interface Props {
+  stats: Stat[];
+}
+const { stats } = Astro.props;
+---
+
+<section class="stats container" aria-label="Publication facts">
+  {
+    stats.map((stat) => (
+      <div>
+        <>
+          <strong>{stat.value}</strong>
+          <span>{stat.label}</span>
+        </>
+      </div>
+    ))
+  }
+</section>
+<style>
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-block: 1px solid var(--border);
+  }
+  div {
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-7) var(--space-5);
+    border-inline-end: 1px solid var(--border);
+  }
+  div:first-child {
+    padding-inline-start: 0;
+  }
+  div:last-child {
+    border: 0;
+  }
+  strong {
+    font: 580 var(--step-3)/1 var(--font-editorial);
+  }
+  span {
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+  @media (max-width: 38rem) {
+    .stats {
+      grid-template-columns: 1fr;
+    }
+    div {
+      border-inline: 0;
+      border-bottom: 1px solid var(--border);
+      padding-inline: 0;
+    }
+  }
+</style>

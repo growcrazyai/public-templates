@@ -1,0 +1,48 @@
+---
+interface Props {
+  label: string;
+  names: string[];
+}
+const { label, names } = Astro.props;
+---
+
+<section class="trust">
+  <div class="trust-row container">
+    <p>{label}</p><ul>{names.map((name) => <li>{name}</li>)}</ul>
+  </div>
+</section>
+<style>
+  .trust {
+    border-block: 1px solid var(--border);
+  }
+  .trust-row {
+    display: grid;
+    grid-template-columns: 0.8fr 2fr;
+    gap: var(--space-5);
+    align-items: center;
+    min-height: 7rem;
+  }
+  p {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+  ul {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font: 560 var(--step-1)/1 var(--font-editorial);
+  }
+  @media (max-width: 42rem) {
+    .trust-row {
+      grid-template-columns: 1fr;
+      padding-block: var(--space-5);
+    }
+    ul {
+      flex-wrap: wrap;
+    }
+  }
+</style>

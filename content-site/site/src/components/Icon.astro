@@ -1,0 +1,17 @@
+---
+import { Icon as AstroIcon } from "astro-icon/components";
+interface Props {
+  name: string;
+  size?: number;
+  label?: string;
+}
+const { name, size = 18, label } = Astro.props;
+---
+
+<AstroIcon
+  name={`lucide:${name}`}
+  width={size}
+  height={size}
+  aria-hidden={label ? undefined : "true"}
+  aria-label={label}
+/>

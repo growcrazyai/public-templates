@@ -1,0 +1,11 @@
+{
+  "name": "data-app-seam",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.25.0",
+  "engines": { "node": ">=24.20.0" },
+  "scripts": {
+    "test": "node --experimental-strip-types --test tests/ingest-to-dashboard.test.ts && node --experimental-strip-types --test tests/aggregate-reconciliation.test.ts && node --experimental-strip-types --test tests/envelope.test.ts && node --experimental-strip-types --test tests/contract-wire.test.ts && node --experimental-strip-types --test tests/caching.test.ts"
+  }
+}

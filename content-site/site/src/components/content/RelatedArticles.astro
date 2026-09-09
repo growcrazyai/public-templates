@@ -1,0 +1,32 @@
+---
+import type { Article } from "../../content-source";
+import ArticleGrid from "./ArticleGrid.astro";
+interface Props {
+  articles: Article[];
+}
+const { articles } = Astro.props;
+---
+
+{
+  articles.length > 0 && (
+    <section class="section container">
+      <>
+        <div class="related-head">
+          <>
+            <p class="eyebrow">Follow the thread</p>
+            <h2 class="section-title">Related field notes</h2>
+          </>
+        </div>
+        <ArticleGrid articles={articles} />
+      </>
+    </section>
+  )
+}
+<style>
+  .related-head {
+    margin-bottom: var(--space-7);
+  }
+  h2 {
+    margin-top: var(--space-3);
+  }
+</style>

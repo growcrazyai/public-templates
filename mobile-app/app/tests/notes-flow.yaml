@@ -1,0 +1,18 @@
+appId: example.fieldnotes
+---
+- launchApp
+- tapOn: "Notes tab"
+- assertVisible: "Release checklist"
+- tapOn: "Pinned note: Release checklist"
+- assertVisible: "Release checklist"
+- tapOn: "Edit note"
+- tapOn: "Title"
+- eraseText
+- inputText: "Release checklist reviewed"
+- tapOn: "Save note"
+- assertVisible: "Release checklist reviewed"
+- back
+- swipe:
+    start: "50%, 30%"
+    end: "50%, 75%"
+    duration: 500
