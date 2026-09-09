@@ -1,0 +1,262 @@
+---
+export const prerender = true;
+import {
+  getArticles,
+  getFeaturedArticles,
+  getIssues,
+  getTopics,
+} from "../content-source";
+import ArticleGrid from "../components/content/ArticleGrid.astro";
+import ResponsiveImage from "../components/ResponsiveImage.astro";
+import NewsletterForm from "../components/marketing/NewsletterForm.astro";
+import MarketingLayout from "../layouts/MarketingLayout.astro";
+import { articleUrl, topicUrl } from "../lib/urls";
+
+const articles = await getArticles();
+const featured = (await getFeaturedArticles())[0] ?? articles[0];
+const latest = articles.filter(({ id }) => id !== featured.id).slice(0, 6);
+const topics = await getTopics();
+const [latestIssue] = await getIssues();
+---
+
+<MarketingLayout>
+  <section class="masthead container">
+    <div>
+      <p class="eyebrow">Independent fortnightly</p><h1
+        class="publication-name"
+      >
+        Common<br />Measure
+      </h1>
+    </div><div class="masthead-note">
+      <p class="lede">
+        Close readings of ordinary places, useful tools, and the routines people
+        build together.
+      </p><a href="#newsletter-title">Read by email →</a>
+    </div>
+  </section>
+
+  <section class="featured surface" aria-labelledby="featured-title">
+    <div class="featured-grid container">
+      <div class="featured-media">
+        {
+          featured.data.cover && featured.data.coverAlt && (
+            <ResponsiveImage
+              src={featured.data.cover}
+              alt={featured.data.coverAlt}
+              ratio={featured.data.coverRatio}
+              position={featured.data.coverPosition}
+              priority
+            />
+          )
+        }
+      </div><div class="featured-copy">
+        <p class="eyebrow">Featured reading</p><h2 id="featured-title">
+          <a href={articleUrl(featured.id)}>{featured.data.title}</a>
+        </h2><p class="lede">{featured.data.description}</p><p class="summary">
+          <strong>In brief:</strong>
+          {featured.data.summary}
+        </p><a class="button" href={articleUrl(featured.id)}>Read the essay</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section latest container" aria-labelledby="latest-title">
+    <div class="section-head">
+      <p class="eyebrow">Latest</p><h2 class="section-title" id="latest-title">
+        Six new ways to look twice.
+      </h2><a href="/articles/">All fourteen articles →</a>
+    </div><ArticleGrid articles={latest} />
+  </section>
+
+  <section
+    class="section topics surface"
+    id="topics"
+    aria-labelledby="topics-title"
+  >
+    <div class="topics-grid container">
+      <div>
+        <p class="eyebrow">Four lines of inquiry</p><h2
+          class="section-title"
+          id="topics-title"
+        >
+          Follow the subject, not the feed.
+        </h2>
+      </div><ol>
+        {
+          topics.map((topic, index) => (
+            <li>
+              <span>{String(index + 1).padStart(2, "0")}</span>
+              <div>
+                <h3>
+                  <a href={topicUrl(topic.id)}>{topic.data.title}</a>
+                </h3>
+                <p>{topic.data.description}</p>
+              </div>
+              <a class="feed" href={`/topics/${topic.id}/rss.xml`}>
+                RSS
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section issue container" aria-labelledby="issue-title">
+    <p class="issue-number">
+      Issue {String(latestIssue.data.number).padStart(2, "0")}
+    </p><div>
+      <p class="eyebrow">Latest letter</p><h2
+        class="section-title"
+        id="issue-title"
+      >
+        {latestIssue.data.title}
+      </h2><p class="lede">{latestIssue.data.description}</p>
+    </div><a class="button" href="/newsletter/">Browse past issues</a>
+  </section>
+
+  <div class="newsletter-wrap container">
+    <NewsletterForm />
+  </div>
+</MarketingLayout>
+<style>
+  .masthead {
+    display: grid;
+    grid-template-columns: 1.25fr 0.75fr;
+    gap: var(--space-8);
+    align-items: end;
+    padding-block: clamp(3rem, 8vw, 7rem);
+  }
+  .publication-name {
+    max-width: 9ch;
+    margin: var(--space-4) 0 0;
+    font: 560 clamp(4.5rem, 13vw, 11rem) / 0.72 var(--font-editorial);
+    letter-spacing: -0.075em;
+  }
+  .masthead-note {
+    max-width: 30rem;
+    padding-top: var(--space-5);
+    border-top: 0.35rem solid var(--accent);
+  }
+  .masthead-note a {
+    min-height: 2.75rem;
+    display: inline-flex;
+    align-items: center;
+    margin-top: var(--space-4);
+    font-weight: 750;
+  }
+  .featured {
+    padding-block: var(--section);
+  }
+  .featured-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: clamp(2rem, 8vw, 8rem);
+    align-items: center;
+  }
+  .featured-copy h2 {
+    max-width: 12ch;
+    margin-block: var(--space-4);
+    font: 560 var(--step-4) / 0.98 var(--font-editorial);
+    letter-spacing: -0.035em;
+  }
+  .featured-copy h2 a {
+    text-decoration: none;
+  }
+  .summary {
+    margin-block: var(--space-5);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .section-head {
+    display: grid;
+    grid-template-columns: 0.5fr 1.2fr auto;
+    gap: var(--space-5);
+    align-items: end;
+    margin-bottom: var(--space-7);
+  }
+  .section-head h2 {
+    max-width: 12ch;
+    margin: 0;
+  }
+  .section-head > a {
+    min-height: 2.75rem;
+    display: inline-flex;
+    align-items: center;
+    font-weight: 750;
+  }
+  .topics {
+    scroll-margin-top: var(--space-6);
+  }
+  .topics-grid {
+    display: grid;
+    grid-template-columns: 0.75fr 1.25fr;
+    gap: var(--space-8);
+  }
+  .topics h2 {
+    max-width: 10ch;
+    margin-top: var(--space-4);
+  }
+  .topics ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .topics li {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: var(--space-4);
+    padding-block: var(--space-5);
+    border-top: 1px solid var(--border);
+  }
+  .topics li > span,
+  .feed {
+    color: var(--accent-strong);
+    font-size: var(--step--1);
+    font-weight: 750;
+  }
+  .topics h3 {
+    margin: 0;
+    font: 560 var(--step-2) / 1.1 var(--font-editorial);
+  }
+  .topics h3 a {
+    text-decoration: none;
+  }
+  .topics li p {
+    max-width: 52ch;
+    margin: var(--space-2) 0 0;
+    color: var(--muted);
+  }
+  .issue {
+    display: grid;
+    grid-template-columns: 0.55fr 1fr auto;
+    gap: var(--space-7);
+    align-items: end;
+    border-bottom: 1px solid var(--border);
+  }
+  .issue-number {
+    margin: 0;
+    color: var(--accent-strong);
+    font: 560 var(--step-3) / 1 var(--font-editorial);
+  }
+  .issue h2 {
+    margin-block: var(--space-3);
+  }
+  .newsletter-wrap {
+    padding-block: var(--section);
+  }
+  @media (max-width: 48rem) {
+    .masthead,
+    .featured-grid,
+    .section-head,
+    .topics-grid,
+    .issue {
+      grid-template-columns: 1fr;
+      align-items: start;
+    }
+    .publication-name {
+      font-size: clamp(4rem, 24vw, 7rem);
+    }
+  }
+</style>

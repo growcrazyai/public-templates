@@ -1,0 +1,25 @@
+pkgs = ["bash", "coreutils", "just", "gnutar"]
+
+[site]
+pkgs = ["nodejs_24", "pnpm", "brave"]
+version_file = "site/package.json"
+
+[site.build.dev-loop]
+build_cmd = "just pack-site"
+build_destination = "file://site/dev-loop.tgz"
+build_deps = []
+build_inputs = { include = ["shell.nix", "sdlc.toml", "scripts/**", "site/**", "justfile"], exclude = ["site/.astro", "site/.astro/**", "site/dist/**", "site/node_modules/**", "site/dev-loop.tgz", "resident-workspace.json", "site/_tmp_*"] }
+
+[dev-serving-host]
+infra_code = true
+pkgs = ["bun"]
+version_file = "dev-serving-host/package.json"
+
+[dev-serving-host.build.bundle]
+build_cmd = "just build-dev-serving-host"
+build_destination = "file://dev-serving-host/dist.tgz"
+build_inputs = { include = ["shell.nix", "sdlc.toml", "dev-serving-host/**", "justfile"], exclude = [
+  "dev-serving-host/node_modules/**",
+  "dev-serving-host/dist/**",
+  "dev-serving-host/dist.tgz",
+] }

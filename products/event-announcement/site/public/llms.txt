@@ -1,0 +1,12 @@
+# Lattice Day 2026
+
+Lattice Day is a one-day practitioners' conference for people making public and shared services work.
+
+Date and venue: Thursday 12 November 2026 at The Briggait, Glasgow.
+Canonical event page and RSVP: https://latticeday.example/
+Programme: https://latticeday.example/#schedule
+Speakers: https://latticeday.example/#speakers
+Event updates: https://latticeday.example/articles/
+Calendar file: https://latticeday.example/event.ics
+
+The event page contains the complete eight-session programme, six speaker profiles, venue and travel information, practical questions, current capacity, and the RSVP form.

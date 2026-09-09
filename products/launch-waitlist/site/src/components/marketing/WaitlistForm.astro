@@ -1,0 +1,145 @@
+---
+interface Props {
+  status?: string | null;
+  count: number;
+}
+const { status = null, count } = Astro.props;
+---
+
+<section
+  class="waitlist"
+  id="waitlist"
+  aria-labelledby="waitlist-title"
+  data-status={status ?? "idle"}
+  data-count={count}
+>
+  <div>
+    <p class="eyebrow">Private pilot · autumn 2026</p>
+    <h2 id="waitlist-title">Bring the next crew in prepared.</h2>
+    <p>
+      Join {count} early operators shaping Daymark before the first pilot opens.
+    </p>
+  </div>
+  <div>
+    <p class="status waitlist-success" data-kind="success" role="status" hidden>
+      Your place is recorded. We will send one pilot note when a crew can join.
+    </p>
+    <p
+      class="status waitlist-validation-error"
+      data-kind="error"
+      role="alert"
+      hidden
+    >
+      Use a valid work email and try again.
+    </p>
+    <p
+      class="status waitlist-server-error"
+      data-kind="error"
+      role="alert"
+      hidden
+    >
+      The waitlist is temporarily unavailable. Your address was not submitted.
+    </p>
+    <form method="post" action="/api/waitlist">
+      <label for="waitlist-email">Work email</label>
+      <div>
+        <input
+          id="waitlist-email"
+          type="email"
+          name="email"
+          autocomplete="email"
+          required
+          placeholder="you@yourteam.com"
+          aria-describedby="waitlist-note"
+        />
+        <button class="button" type="submit"
+          ><span data-idle>Join the pilot list</span><span
+            data-submitting
+            hidden>Joining…</span
+          ></button
+        >
+      </div>
+      <p id="waitlist-note">One pilot invitation. No campaign sequence.</p>
+      <label class="honeypot" aria-hidden="true"
+        >Website<input name="website" tabindex="-1" autocomplete="off" /></label
+      >
+    </form>
+    <ul class="sr-only" aria-label="Supported waitlist states">
+      <li>Idle</li><li>Submitting</li><li>Success</li><li>
+        Validation error
+      </li><li>Server error</li>
+    </ul>
+  </div>
+</section>
+<script>
+  const waitlist = document.querySelector<HTMLElement>(".waitlist");
+  if (waitlist) {
+    const state =
+      new URL(location.href).searchParams.get("waitlist") ??
+      waitlist.dataset.status ??
+      "idle";
+    waitlist.dataset.status = state;
+    waitlist
+      .querySelector<HTMLElement>(`.${CSS.escape(state)}`)
+      ?.removeAttribute("hidden");
+    waitlist.querySelector("form")?.addEventListener("submit", () => {
+      waitlist.dataset.status = "submitting";
+      waitlist
+        .querySelector<HTMLElement>("[data-idle]")
+        ?.setAttribute("hidden", "");
+      waitlist
+        .querySelector<HTMLElement>("[data-submitting]")
+        ?.removeAttribute("hidden");
+    });
+  }
+</script>
+<style>
+  .waitlist {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    gap: var(--space-7);
+    padding: clamp(2rem, 5vw, 4.5rem);
+    border-block: 1px solid var(--border);
+    background: var(--surface);
+    scroll-margin-top: var(--space-6);
+  }
+  h2 {
+    max-width: 12ch;
+    font: 580 var(--step-2)/1.1 var(--font-editorial);
+  }
+  p {
+    color: var(--muted);
+  }
+  form > label:first-child {
+    display: block;
+    margin-bottom: var(--space-2);
+    font-size: var(--step--1);
+    font-weight: 700;
+  }
+  form > div {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--space-2);
+  }
+  input {
+    min-height: 2.75rem;
+    border: 1px solid var(--border);
+    background: var(--surface-raised);
+    color: var(--text);
+    padding: var(--space-3);
+  }
+  #waitlist-note {
+    margin-bottom: 0;
+    font-size: var(--step--1);
+  }
+  .honeypot {
+    position: absolute;
+    left: -10000px;
+  }
+  @media (max-width: 44rem) {
+    .waitlist,
+    form > div {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

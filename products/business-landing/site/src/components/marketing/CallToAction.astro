@@ -1,0 +1,42 @@
+---
+interface Props {
+  title: string;
+  body: string;
+  href: string;
+  label: string;
+}
+const { title, body, href, label } = Astro.props;
+---
+
+<section class="section container">
+  <div class="cta">
+    <p class="eyebrow">A useful first step</p><h2>{title}</h2><p>{body}</p><a
+      class="button"
+      href={href}>{label}</a
+    >
+  </div>
+</section>
+<style>
+  .cta {
+    display: grid;
+    grid-template-columns: 0.65fr 1.25fr 1fr auto;
+    gap: var(--space-6);
+    align-items: center;
+    padding-block: var(--space-7);
+    border-block: 1px solid var(--border);
+  }
+  h2 {
+    margin: 0;
+    font: 570 var(--step-2)/1.1 var(--font-editorial);
+  }
+  .cta > p:not(.eyebrow) {
+    margin: 0;
+    color: var(--muted);
+  }
+  @media (max-width: 50rem) {
+    .cta {
+      grid-template-columns: 1fr;
+      align-items: start;
+    }
+  }
+</style>

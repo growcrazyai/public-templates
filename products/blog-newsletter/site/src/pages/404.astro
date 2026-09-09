@@ -1,0 +1,28 @@
+---
+export const prerender = true;
+import MarketingLayout from "../layouts/MarketingLayout.astro";
+---
+
+<MarketingLayout
+  title="Page not found"
+  description="This Common Measure route could not be found."
+  ><section class="section error container">
+    <p class="eyebrow">404 · Outside the margin</p><h1 class="display">
+      This reading is not here.
+    </h1><p class="lede">
+      The article may have moved, but all fourteen published pieces remain in
+      the archive.
+    </p><a class="button" href="/articles/">Return to all articles</a>
+  </section></MarketingLayout
+>
+<style>
+  .error {
+    min-height: 65vh;
+  }
+  h1 {
+    margin-block: var(--space-5);
+  }
+  a {
+    margin-top: var(--space-6);
+  }
+</style>

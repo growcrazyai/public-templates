@@ -1,6 +1,6 @@
 # GrowCrazyAI Public Templates
 
-Source templates for GrowCrazyAI projects. Each top-level directory is a tech line.
+Source templates for GrowCrazyAI projects. The four tech lines are top-level directories; product templates live under `products/`.
 
 | Line | Development frontend | API | Persistence |
 |---|---|---|---|
@@ -8,6 +8,21 @@ Source templates for GrowCrazyAI projects. Each top-level directory is a tech li
 | [content-site](content-site/) | Astro | Astro routes | Source content |
 | [data-app](data-app/) | Vite / React | Python / FastAPI, Uvicorn reload | PostgreSQL |
 | [mobile-app](mobile-app/) | Expo Metro web | TypeScript / Express, tsx watcher | MongoDB |
+
+## Product templates
+
+Each product inherits its hosting line's runtime, launcher recipes and dev-server adapters. Product-specific application code and content stay in the product tree.
+
+| Tech line | Products |
+|---|---|
+| web-app | [ai-assistant](products/ai-assistant/), [booking-scheduling](products/booking-scheduling/), [course-learning](products/course-learning/), [crm-sales](products/crm-sales/), [developer-tool-console](products/developer-tool-console/), [internal-tools](products/internal-tools/), [invoicing-billing](products/invoicing-billing/), [marketplace-listings](products/marketplace-listings/), [online-store](products/online-store/), [project-task-management](products/project-task-management/), [saas-starter](products/saas-starter/), [team-workspace](products/team-workspace/) |
+| content-site | [agency-services](products/agency-services/), [blog-newsletter](products/blog-newsletter/), [business-landing](products/business-landing/), [docs-kb](products/docs-kb/), [event-announcement](products/event-announcement/), [launch-waitlist](products/launch-waitlist/), [portfolio](products/portfolio/) |
+| data-app | [ai-data-analyst](products/ai-data-analyst/), [analytics-dashboard](products/analytics-dashboard/), [financial-planning](products/financial-planning/) |
+| mobile-app | [field-ops](products/field-ops/), [mobile-companion](products/mobile-companion/) |
+
+[Machine-readable inheritance catalogue](products/catalog.json).
+
+Run `python3 -m unittest discover -s harness -p test_dev_loop_source.py -v` with Python 3.11+ and `just` on PATH to check all 28 units. The harness checks shared files, builds real launchers, and verifies workspace/state admission with stubbed server executables. It rejects quality commands in dev serving. These checks do not run application quality gates or establish live acceptance for every product.
 
 ## Local development
 

@@ -1,0 +1,109 @@
+---
+export const prerender = true;
+import { getServices } from "../../content-source";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+const services = await getServices();
+---
+
+<BaseLayout
+  title="Services"
+  description="Four focused strategy and design services from Nearfield."
+>
+  <header class="page-head container">
+    <Breadcrumbs
+      items={[{ label: "Home", href: "/" }, { label: "Services" }]}
+    /><div>
+      <p class="eyebrow">Services</p><h1>
+        Depth where the decision needs it.
+      </h1><p>
+        Each engagement has a clear job, a finite process, and a handover built
+        around the team who will use it.
+      </p>
+    </div>
+  </header>
+  <section class="service-list container">
+    {
+      services.map((service, index) => (
+        <article>
+          <>
+            <span>{String(index + 1).padStart(2, "0")}</span>
+            <div>
+              <>
+                <h2>{service.data.title}</h2>
+                <p>{service.data.what}</p>
+                <strong>For</strong>
+                <p>{service.data.forWhom}</p>
+              </>
+            </div>
+            <a href={`/services/${service.id}/`}>Explore service →</a>
+          </>
+        </article>
+      ))
+    }
+  </section>
+</BaseLayout>
+<style>
+  .page-head {
+    padding-block: var(--space-6) var(--section);
+  }
+  .page-head > div {
+    display: grid;
+    grid-template-columns: 0.45fr 1fr 0.7fr;
+    gap: var(--space-7);
+    align-items: end;
+    margin-top: var(--space-9);
+  }
+  h1 {
+    margin: 0;
+    font: 520 var(--step-4)/0.95 var(--font-editorial);
+    letter-spacing: -0.04em;
+  }
+  .page-head p {
+    margin: 0;
+  }
+  .service-list {
+    padding-bottom: var(--section);
+  }
+  article {
+    display: grid;
+    grid-template-columns: 3rem 1fr auto;
+    gap: var(--space-7);
+    padding-block: var(--space-8);
+    border-top: 1px solid var(--border);
+  }
+  article > span,
+  article p {
+    color: var(--muted);
+  }
+  article h2 {
+    margin: 0 0 var(--space-4);
+    font: 540 var(--step-3)/1 var(--font-editorial);
+  }
+  article div {
+    max-width: 46rem;
+  }
+  article strong {
+    display: block;
+    margin-top: var(--space-5);
+    font-size: var(--step--1);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  article a {
+    min-height: 2.75rem;
+    display: inline-flex;
+    align-items: center;
+    align-self: end;
+    font-weight: 700;
+  }
+  @media (max-width: 48rem) {
+    .page-head > div,
+    article {
+      grid-template-columns: 1fr;
+    }
+    .page-head > div {
+      margin-top: var(--space-7);
+    }
+  }
+</style>

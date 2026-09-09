@@ -1,0 +1,152 @@
+---
+export const prerender = false;
+import MarketingLayout from "../layouts/MarketingLayout.astro";
+import ContactForm from "../components/ContactForm.astro";
+import CallToAction from "../components/marketing/CallToAction.astro";
+import FAQ from "../components/marketing/FAQ.astro";
+import FeatureGrid from "../components/marketing/FeatureGrid.astro";
+import Hero from "../components/marketing/Hero.astro";
+import LogoCloud from "../components/marketing/LogoCloud.astro";
+import MediaFeature from "../components/marketing/MediaFeature.astro";
+import Quote from "../components/marketing/Quote.astro";
+import Stats from "../components/marketing/Stats.astro";
+const status = Astro.url.searchParams.get("status");
+const errors = Astro.url.searchParams.getAll("error");
+---
+
+<MarketingLayout>
+  <Hero
+    eyebrow="Cabinetmakers in Bath"
+    title="Storage made for the room you actually have."
+    lede="Rookwood designs, builds, and fits quiet timber storage for awkward alcoves, busy kitchens, and well-used homes across Bath and nearby towns."
+  />
+  <LogoCloud
+    label="Built around real rooms"
+    names={["Alcoves", "Boot rooms", "Kitchens", "Window seats"]}
+  />
+  <FeatureGrid
+    title="Three ways we can make a difficult space useful."
+    features={[
+      {
+        number: "01",
+        title: "Fitted storage",
+        description:
+          "Shelving, wardrobes, and low cabinets drawn around uneven walls, skirting, sockets, and the things you need to put away.",
+      },
+      {
+        number: "02",
+        title: "Kitchen cabinetry",
+        description:
+          "New islands, larders, and cabinet runs—or one considered addition that works with a kitchen worth keeping.",
+      },
+      {
+        number: "03",
+        title: "Joinery repairs",
+        description:
+          "Sticking doors, tired drawers, damaged trim, and fitted pieces repaired before replacement becomes the only option.",
+      },
+    ]}
+  />
+  <Stats
+    stats={[
+      { value: "12 wk", label: "typical lead time after drawings are agreed" },
+      { value: "2 days", label: "for a first reply to every enquiry" },
+      { value: "15 mi", label: "standard survey radius from central Bath" },
+    ]}
+  />
+  <Quote
+    quote="The alcove finally holds coats, shoes, and the hoover—and it looks as though the room was always meant to be that way."
+    attribution="Helen Price · Larkhall fitted storage"
+  />
+  <MediaFeature
+    title="Two makers, one project at a time."
+    body="Tom Rooke and Nia Woodward survey, draw, make, and fit each commission themselves. The person who listens in your room is the person working at the bench."
+  />
+  <CallToAction
+    title="You do not need finished drawings."
+    body="A few photographs, a rough width, and what the room needs to hold are enough for a useful first conversation."
+    href="#contact"
+    label="Tell us about the room"
+  />
+  <FAQ
+    items={[
+      {
+        question: "What happens after I enquire?",
+        answer:
+          "We reply within two working days. If the project sounds like a fit, we arrange a short call, then a paid home survey before preparing drawings and a fixed quotation.",
+      },
+      {
+        question: "Do you work outside Bath?",
+        answer:
+          "Our standard survey area covers Bath, Bristol, and North Somerset. Projects farther away can sometimes work when the scope and fitting schedule allow.",
+      },
+      {
+        question: "Can you match existing timber or paint?",
+        answer:
+          "Usually. We bring finish samples to the survey and can colour-match painted work. Natural timber changes with age, so we agree the closest honest match rather than promise an invisible join.",
+      },
+      {
+        question: "What does a project usually cost?",
+        answer:
+          "A simple fitted alcove commonly starts around £2,400 including installation. Kitchens and larger rooms are quoted after survey because access, material, and internal fittings change the work substantially.",
+      },
+    ]}
+  />
+  <section class="section contact-section" id="contact">
+    <div class="contact-grid container">
+      <div>
+        <p class="eyebrow">Start a project</p><h2 class="section-title">
+          Show us the room that is not quite working.
+        </h2><p class="lede">
+          Tell us what belongs there, what gets in the way, and roughly where
+          you are. Photographs can follow by email after we reply.
+        </p><dl>
+          <div><dt>Workshop</dt><dd>14 Foundry Yard, Bath BA1 5NN</dd></div>
+          <div><dt>Hours</dt><dd>Monday–Friday, 08:00–17:00</dd></div>
+          <div>
+            <dt>Email</dt><dd>
+              <a href="mailto:hello@rookwoodjoinery.example"
+                >hello@rookwoodjoinery.example</a
+              >
+            </dd>
+          </div>
+        </dl>
+      </div><ContactForm status={status} errors={errors} />
+    </div>
+  </section>
+</MarketingLayout>
+<style>
+  .contact-section {
+    scroll-margin-top: var(--space-7);
+    background: var(--surface);
+  }
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 0.8fr 1.2fr;
+    gap: clamp(3rem, 9vw, 9rem);
+  }
+  .contact-grid h2 {
+    max-width: 11ch;
+    margin-block: var(--space-4);
+  }
+  dl {
+    margin-top: var(--space-7);
+  }
+  dl div {
+    padding-block: var(--space-3);
+    border-top: 1px solid var(--border);
+  }
+  dt {
+    font-size: var(--step--1);
+    font-weight: 750;
+  }
+  dd {
+    margin: var(--space-1) 0 0;
+    color: var(--muted);
+  }
+  @media (max-width: 50rem) {
+    .contact-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

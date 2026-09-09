@@ -1,0 +1,49 @@
+---
+import type { Author } from "../../content-source";
+import ResponsiveImage from "../ResponsiveImage.astro";
+interface Props {
+  author: Author;
+}
+const { author } = Astro.props;
+---
+
+<aside class="author-card" aria-labelledby="author-name">
+  <ResponsiveImage
+    src={author.data.avatar}
+    alt={author.data.avatarAlt}
+    ratio="square"
+  /><div>
+    <p class="eyebrow">Profile</p><h2 id="author-name">
+      {author.data.name}
+    </h2><p class="role">{author.data.role}</p><p>{author.data.bio}</p>
+  </div>
+</aside>
+<style>
+  .author-card {
+    width: min(100% - 2 * var(--gutter), var(--content));
+    margin: var(--space-8) auto;
+    display: grid;
+    grid-template-columns: 9rem 1fr;
+    gap: var(--space-5);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--border);
+  }
+  .author-card :global(picture) {
+    border-radius: 50%;
+    overflow: hidden;
+  }
+  h2 {
+    margin: var(--space-2) 0 0;
+    font: 570 var(--step-2)/1.1 var(--font-editorial);
+  }
+  .role {
+    color: var(--accent-strong);
+    font-size: var(--step--1);
+    font-weight: 700;
+  }
+  @media (max-width: 34rem) {
+    .author-card {
+      grid-template-columns: 5rem 1fr;
+    }
+  }
+</style>

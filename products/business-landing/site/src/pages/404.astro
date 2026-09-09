@@ -1,0 +1,28 @@
+---
+export const prerender = true;
+import MarketingLayout from "../layouts/MarketingLayout.astro";
+---
+
+<MarketingLayout
+  title="Page not found"
+  description="This Rookwood Joinery page could not be found."
+  ><section class="section error container">
+    <p class="eyebrow">404 · Wrong offcut</p><h1 class="display">
+      This piece does not fit.
+    </h1><p class="lede">
+      The page may have moved, but the workshop and enquiry form are still where
+      they should be.
+    </p><a class="button" href="/#contact">Return to the workshop</a>
+  </section></MarketingLayout
+>
+<style>
+  .error {
+    min-height: 65vh;
+  }
+  h1 {
+    margin-block: var(--space-5);
+  }
+  a {
+    margin-top: var(--space-6);
+  }
+</style>

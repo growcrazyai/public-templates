@@ -1,0 +1,1222 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Pocketdesk companion API",
+    "version": "1.0.0",
+    "description": "Versionless item workflows, notification inbox, and operational health interface."
+  },
+  "components": {
+    "schemas": {
+      "Item": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 24,
+            "maxLength": 24
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "pinned": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "todo",
+              "in-progress",
+              "done"
+            ]
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "body",
+          "pinned",
+          "status",
+          "priority",
+          "createdAt",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "PageInfo": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "hasNext": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "page",
+          "pageSize",
+          "total",
+          "hasNext"
+        ],
+        "additionalProperties": false
+      },
+      "ItemEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Item"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "ItemCollectionEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Item"
+            }
+          },
+          "pageInfo": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
+        },
+        "required": [
+          "data",
+          "pageInfo"
+        ],
+        "additionalProperties": false
+      },
+      "Notification": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 24,
+            "maxLength": 24
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "deepLink": {
+            "type": "string",
+            "maxLength": 240
+          },
+          "itemId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 24,
+            "maxLength": 24
+          },
+          "targetValid": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "readAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "body",
+          "deepLink",
+          "itemId",
+          "targetValid",
+          "createdAt",
+          "expiresAt",
+          "readAt"
+        ],
+        "additionalProperties": false
+      },
+      "NotificationEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Notification"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "NotificationPageInfo": {
+        "type": "object",
+        "properties": {
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "hasMore": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "nextCursor",
+          "hasMore"
+        ],
+        "additionalProperties": false
+      },
+      "NotificationCollectionEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Notification"
+            }
+          },
+          "pageInfo": {
+            "$ref": "#/components/schemas/NotificationPageInfo"
+          },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "unreadCount": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "unreadCount"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "data",
+          "pageInfo",
+          "meta"
+        ],
+        "additionalProperties": false
+      },
+      "ErrorEnvelope": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "fields": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "requestId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "requestId"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "parameters": {}
+  },
+  "paths": {
+    "/api/items": {
+      "get": {
+        "summary": "List items",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "default": ""
+            },
+            "required": false,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "updated-desc",
+                "updated-asc",
+                "title-asc",
+                "title-desc"
+              ],
+              "default": "updated-desc"
+            },
+            "required": false,
+            "name": "sort",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of items.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": [
+                    {
+                      "id": "65a000000000000000000001",
+                      "title": "Release checklist",
+                      "body": "Confirm the migration, publish the release notes, and watch readiness after deploy.",
+                      "pinned": true,
+                      "status": "in-progress",
+                      "priority": "high",
+                      "createdAt": "2026-08-31T09:00:00.000Z",
+                      "updatedAt": "2026-09-03T08:45:00.000Z"
+                    }
+                  ],
+                  "pageInfo": {
+                    "page": 1,
+                    "pageSize": 10,
+                    "total": 20,
+                    "hasNext": true
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ItemCollectionEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The query is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create an item",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "body": {
+                    "type": "string",
+                    "maxLength": 10000,
+                    "default": ""
+                  },
+                  "pinned": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "todo",
+                      "in-progress",
+                      "done"
+                    ],
+                    "default": "todo"
+                  },
+                  "priority": {
+                    "type": "string",
+                    "enum": [
+                      "low",
+                      "medium",
+                      "high"
+                    ],
+                    "default": "medium"
+                  }
+                },
+                "required": [
+                  "title"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The created item.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "id": "65a000000000000000000001",
+                    "title": "Release checklist",
+                    "body": "Confirm the migration, publish the release notes, and watch readiness after deploy.",
+                    "pinned": true,
+                    "status": "in-progress",
+                    "priority": "high",
+                    "createdAt": "2026-08-31T09:00:00.000Z",
+                    "updatedAt": "2026-09-03T08:45:00.000Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ItemEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/items/{id}": {
+      "get": {
+        "summary": "Get an item",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{24}$"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The requested item.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "id": "65a000000000000000000001",
+                    "title": "Release checklist",
+                    "body": "Confirm the migration, publish the release notes, and watch readiness after deploy.",
+                    "pinned": true,
+                    "status": "in-progress",
+                    "priority": "high",
+                    "createdAt": "2026-08-31T09:00:00.000Z",
+                    "updatedAt": "2026-09-03T08:45:00.000Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ItemEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The item identifier is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The item does not exist.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "ITEM_NOT_FOUND",
+                    "message": "Item not found.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "summary": "Update an item",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{24}$"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "body": {
+                    "type": "string",
+                    "maxLength": 10000,
+                    "default": ""
+                  },
+                  "pinned": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "todo",
+                      "in-progress",
+                      "done"
+                    ],
+                    "default": "todo"
+                  },
+                  "priority": {
+                    "type": "string",
+                    "enum": [
+                      "low",
+                      "medium",
+                      "high"
+                    ],
+                    "default": "medium"
+                  },
+                  "updatedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "updatedAt"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated item.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "id": "65a000000000000000000001",
+                    "title": "Release checklist",
+                    "body": "Confirm the migration, publish the release notes, and watch readiness after deploy.",
+                    "pinned": true,
+                    "status": "in-progress",
+                    "priority": "high",
+                    "createdAt": "2026-08-31T09:00:00.000Z",
+                    "updatedAt": "2026-09-03T08:45:00.000Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ItemEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The item does not exist.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "ITEM_NOT_FOUND",
+                    "message": "Item not found.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The update token is stale.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "ITEM_CONFLICT",
+                    "message": "This item changed after you opened it. Review the latest version and try again.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete an item",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{24}$"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The item was deleted."
+          },
+          "400": {
+            "description": "The item identifier is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The item does not exist.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "ITEM_NOT_FOUND",
+                    "message": "Item not found.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notifications": {
+      "get": {
+        "summary": "List notifications",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20,
+              "default": 10
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A cursor page of inbox notifications.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": [
+                    {
+                      "id": "66b000000000000000000001",
+                      "title": "Release checklist changed",
+                      "body": "Mina moved the release checklist into progress.",
+                      "deepLink": "/notes/65a000000000000000000001",
+                      "itemId": "65a000000000000000000001",
+                      "targetValid": true,
+                      "createdAt": "2026-09-03T10:10:00.000Z",
+                      "expiresAt": null,
+                      "readAt": null
+                    }
+                  ],
+                  "pageInfo": {
+                    "nextCursor": "WyIyMDI2LTA5LTAzVDEwOjEwOjAwLjAwMFoiLCI2NmIwMDAwMDAwMDAwMDAwMDAwMDAwMDEiXQ",
+                    "hasMore": true
+                  },
+                  "meta": {
+                    "unreadCount": 7
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationCollectionEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The cursor or limit is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a notification",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "body": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  },
+                  "deepLink": {
+                    "type": "string",
+                    "maxLength": 240
+                  },
+                  "itemId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 24,
+                    "maxLength": 24
+                  },
+                  "expiresAt": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "title",
+                  "body",
+                  "deepLink",
+                  "itemId",
+                  "expiresAt"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The created notification.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "id": "66b000000000000000000001",
+                    "title": "Release checklist changed",
+                    "body": "Mina moved the release checklist into progress.",
+                    "deepLink": "/notes/65a000000000000000000001",
+                    "itemId": "65a000000000000000000001",
+                    "targetValid": true,
+                    "createdAt": "2026-09-03T10:10:00.000Z",
+                    "expiresAt": null,
+                    "readAt": null
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notifications/{id}/read": {
+      "patch": {
+        "summary": "Mark a notification read",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{24}$"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The read notification.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "id": "66b000000000000000000001",
+                    "title": "Release checklist changed",
+                    "body": "Mina moved the release checklist into progress.",
+                    "deepLink": "/notes/65a000000000000000000001",
+                    "itemId": "65a000000000000000000001",
+                    "targetValid": true,
+                    "createdAt": "2026-09-03T10:10:00.000Z",
+                    "expiresAt": null,
+                    "readAt": "2026-09-03T10:30:00.000Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The identifier is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The notification does not exist.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "NOTIFICATION_NOT_FOUND",
+                    "message": "Notification not found.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notifications/read-all": {
+      "post": {
+        "summary": "Mark every active notification read",
+        "responses": {
+          "200": {
+            "description": "The number of notifications changed.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "markedRead": 7
+                  }
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "markedRead": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "markedRead"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "webhooks": {}
+}

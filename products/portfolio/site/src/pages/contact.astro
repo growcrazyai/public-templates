@@ -1,0 +1,104 @@
+---
+export const prerender = false;
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import ContactForm from "../components/ContactForm.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+const status = Astro.url.searchParams.get("status");
+const reference = Astro.url.searchParams.get("reference");
+const errors = Astro.url.searchParams.getAll("error");
+---
+
+<BaseLayout
+  title="Contact"
+  description="Tell Stillroom about an identity, editorial, or spatial design project."
+>
+  <section class="contact container" aria-labelledby="contact-title">
+    <div class="contact-intro">
+      <Breadcrumbs
+        items={[{ label: "Home", href: "/" }, { label: "Contact" }]}
+      />
+      <p class="eyebrow">New work / General hello</p>
+      <h1 id="contact-title">What are you<br />making room for?</h1>
+      <p class="lede">
+        Share the setting, the decision in front of you, and what is already
+        fixed. A rough account is enough for a first conversation.
+      </p>
+      <dl>
+        <div>
+          <dt>Email</dt><dd>
+            <a href="mailto:studio@stillroom.example"
+              >studio@stillroom.example</a
+            >
+          </dd>
+        </div>
+        <div><dt>Based</dt><dd>Bristol, working across the UK</dd></div>
+        <div><dt>First reply</dt><dd>Within two working days</dd></div>
+      </dl>
+    </div>
+    <div class="form-side">
+      {
+        status === "success" && reference && (
+          <p class="reference">Reference {reference}</p>
+        )
+      }
+      <ContactForm status={status} errors={errors} />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .contact {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    gap: clamp(3rem, 9vw, 9rem);
+    padding-block: var(--space-6) var(--section);
+  }
+  .contact-intro .eyebrow {
+    margin-top: var(--space-9);
+  }
+  h1 {
+    margin-block: var(--space-4);
+    font: 520 clamp(3.6rem, 7vw, 7rem) / 0.88 var(--font-editorial);
+    letter-spacing: -0.055em;
+  }
+  dl {
+    margin-top: var(--space-8);
+  }
+  dl div {
+    display: grid;
+    grid-template-columns: 6rem 1fr;
+    gap: var(--space-3);
+    padding-block: var(--space-3);
+    border-top: 1px solid var(--border);
+    font-size: var(--step--1);
+  }
+  dt {
+    color: var(--muted);
+  }
+  dd {
+    margin: 0;
+  }
+  .form-side {
+    align-self: end;
+    padding: var(--space-7);
+    background: var(--surface);
+  }
+  .reference {
+    margin-bottom: var(--space-4);
+    font-size: var(--step--1);
+    font-weight: 760;
+  }
+  @media (max-width: 50rem) {
+    .contact {
+      grid-template-columns: 1fr;
+    }
+    .contact-intro .eyebrow {
+      margin-top: var(--space-7);
+    }
+  }
+  @media (max-width: 36rem) {
+    .form-side {
+      padding: var(--space-5);
+    }
+  }
+</style>

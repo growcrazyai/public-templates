@@ -1,0 +1,184 @@
+---
+export const prerender = true;
+import { getService, getServices, renderService } from "../../content-source";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import Prose from "../../components/content/Prose.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+export async function getStaticPaths() {
+  return (await getServices()).map((service) => ({
+    params: { slug: service.id },
+  }));
+}
+const service = await getService(Astro.params.slug ?? "");
+if (!service) return Astro.redirect("/404/");
+const { Content } = await renderService(service);
+---
+
+<BaseLayout title={service.data.title} description={service.data.description}>
+  <header class="service-head container">
+    <Breadcrumbs
+      items={[
+        { label: "Home", href: "/" },
+        { label: "Services", href: "/services/" },
+        { label: service.data.title },
+      ]}
+    /><div>
+      <p class="eyebrow">Service</p><h1>{service.data.title}</h1><p>
+        {service.data.description}
+      </p>
+    </div>
+  </header>
+  <section class="what container">
+    <p class="eyebrow">What it does</p><div>
+      <p>{service.data.what}</p><aside>
+        <strong>Best for</strong><p>{service.data.forWhom}</p>
+      </aside>
+    </div>
+  </section>
+  <section class="process surface">
+    <div class="container">
+      <p class="eyebrow">Process</p><h2>Four decisions, in order.</h2><ol>
+        {
+          service.data.process.map((step, index) => (
+            <li>
+              <>
+                <span>{String(index + 1).padStart(2, "0")}</span>
+                <h3>{step.title}</h3>
+                <p>{step.detail}</p>
+              </>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+  <section class="deliver container">
+    <p class="eyebrow">Deliverables</p><ul>
+      {service.data.deliverables.map((item) => <li>{item}</li>)}
+    </ul><Prose><Content /></Prose><a
+      class="button"
+      href={`/contact/?service=${service.id}`}
+      >Request a quote for this service</a
+    >
+  </section>
+</BaseLayout>
+<style>
+  .service-head {
+    padding-block: var(--space-6) var(--section);
+  }
+  .service-head > div {
+    display: grid;
+    grid-template-columns: 0.4fr 1fr 0.7fr;
+    gap: var(--space-7);
+    align-items: end;
+    margin-top: var(--space-9);
+  }
+  h1 {
+    margin: 0;
+    font: 520 var(--step-4)/0.92 var(--font-editorial);
+    letter-spacing: -0.05em;
+  }
+  .service-head p {
+    margin: 0;
+  }
+  .what {
+    display: grid;
+    grid-template-columns: 0.4fr 1.6fr;
+    gap: var(--space-7);
+    padding-bottom: var(--section);
+  }
+  .what > div {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: var(--space-7);
+  }
+  .what > div > p {
+    font: 450 var(--step-2)/1.25 var(--font-editorial);
+  }
+  .what aside {
+    border-top: 0.25rem solid var(--accent);
+    padding: var(--space-4);
+    background: var(--surface);
+  }
+  .what aside p {
+    color: var(--muted);
+  }
+  .process {
+    padding-block: var(--section);
+  }
+  .process h2 {
+    font: 520 var(--step-3)/1.05 var(--font-editorial);
+  }
+  ol {
+    margin: var(--space-7) 0 0 25%;
+    padding: 0;
+    list-style: none;
+  }
+  ol li {
+    display: grid;
+    grid-template-columns: 3rem 0.7fr 1.3fr;
+    gap: var(--space-4);
+    padding-block: var(--space-5);
+    border-top: 1px solid var(--border);
+  }
+  ol li span,
+  ol li p {
+    color: var(--muted);
+  }
+  ol h3,
+  ol p {
+    margin: 0;
+  }
+  .deliver {
+    display: grid;
+    grid-template-columns: 0.4fr 1.6fr;
+    gap: var(--space-7);
+    padding-block: var(--section);
+  }
+  .deliver ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .deliver li {
+    padding: var(--space-4);
+    border-top: 1px solid var(--border);
+  }
+  .deliver :global(.prose),
+  .deliver .button {
+    grid-column: 2;
+  }
+  .deliver :global(.prose) {
+    width: 100%;
+    margin: var(--space-7) 0;
+  }
+  .deliver .button {
+    justify-self: start;
+  }
+  @media (max-width: 48rem) {
+    .service-head > div,
+    .what,
+    .what > div,
+    .deliver {
+      grid-template-columns: 1fr;
+    }
+    .service-head > div {
+      margin-top: var(--space-7);
+    }
+    ol {
+      margin-left: 0;
+    }
+    ol li {
+      grid-template-columns: 2rem 1fr;
+    }
+    ol li p {
+      grid-column: 2;
+    }
+    .deliver :global(.prose),
+    .deliver .button {
+      grid-column: auto;
+    }
+  }
+</style>

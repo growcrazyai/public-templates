@@ -1,0 +1,247 @@
+<div class="docs-search" id="docs-search" data-state="idle">
+  <form role="search">
+    <label class="sr-only" for="docs-query">Search Cairn help</label>
+    <span aria-hidden="true">⌕</span>
+    <input
+      id="docs-query"
+      type="search"
+      name="q"
+      minlength="2"
+      autocomplete="off"
+      placeholder="Search setup, guides, reference…"
+    />
+    <button type="submit">Search</button>
+  </form>
+  <div class="search-panel" hidden>
+    <p class="search-status" role="status" aria-live="polite"></p>
+    <div class="search-results"></div>
+    <div class="suggestions" hidden>
+      <p>No matching answer. Browse a section:</p>
+      <a href="/#getting-started">Getting started</a>
+      <a href="/#guides">Guides</a>
+      <a href="/#reference">Reference</a>
+      <a href="/#troubleshooting">Troubleshooting</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  type Result = {
+    title: string;
+    description: string;
+    sectionTitle: string;
+    href: string;
+  };
+
+  const root = document.querySelector<HTMLElement>(".docs-search");
+  const form = root?.querySelector<HTMLFormElement>("form");
+  const input = root?.querySelector<HTMLInputElement>("input");
+  const panel = root?.querySelector<HTMLElement>(".search-panel");
+  const status = root?.querySelector<HTMLElement>(".search-status");
+  const results = root?.querySelector<HTMLElement>(".search-results");
+  const suggestions = root?.querySelector<HTMLElement>(".suggestions");
+
+  function appendHighlighted(node: HTMLElement, value: string, query: string) {
+    const terms = query.trim().split(/\s+/).filter(Boolean);
+    const expression = terms.length
+      ? new RegExp(
+          `(${terms.map((term) => term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`,
+          "gi",
+        )
+      : null;
+    const parts = expression ? value.split(expression) : [value];
+    for (const part of parts) {
+      if (terms.some((term) => term.toLowerCase() === part.toLowerCase())) {
+        const mark = document.createElement("mark");
+        mark.textContent = part;
+        node.append(mark);
+      } else node.append(document.createTextNode(part));
+    }
+  }
+
+  function renderGroups(items: Result[], query: string) {
+    if (!results) return;
+    results.replaceChildren();
+    const groups = new Map<string, Result[]>();
+    for (const item of items) {
+      const group = groups.get(item.sectionTitle) ?? [];
+      group.push(item);
+      groups.set(item.sectionTitle, group);
+    }
+    for (const [sectionName, sectionItems] of groups) {
+      const group = document.createElement("section");
+      const heading = document.createElement("h3");
+      heading.textContent = sectionName;
+      const list = document.createElement("ul");
+      for (const item of sectionItems) {
+        const row = document.createElement("li");
+        const link = document.createElement("a");
+        const title = document.createElement("strong");
+        const detail = document.createElement("span");
+        link.href = item.href;
+        appendHighlighted(title, item.title, query);
+        appendHighlighted(detail, item.description, query);
+        link.append(title, detail);
+        row.append(link);
+        list.append(row);
+      }
+      group.append(heading, list);
+      results.append(group);
+    }
+  }
+
+  form?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const query = input?.value.trim() ?? "";
+    if (query.length < 2 || !root || !panel || !status) return;
+    panel.hidden = false;
+    root.dataset.state = "loading";
+    status.textContent = "Searching Cairn help…";
+    suggestions?.setAttribute("hidden", "");
+    results?.replaceChildren();
+    try {
+      const response = await fetch(
+        `/api/search?q=${encodeURIComponent(query)}`,
+      );
+      if (!response.ok) throw new Error("search failed");
+      const payload = (await response.json()) as { results: Result[] };
+      root.dataset.state = payload.results.length ? "results" : "empty";
+      status.textContent = payload.results.length
+        ? `${payload.results.length} ${payload.results.length === 1 ? "answer" : "answers"}`
+        : "No matching answer.";
+      if (payload.results.length) renderGroups(payload.results, query);
+      else suggestions?.removeAttribute("hidden");
+    } catch {
+      root.dataset.state = "error";
+      status.textContent =
+        "Search is temporarily unavailable. Browse a section instead.";
+      suggestions?.removeAttribute("hidden");
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+      event.preventDefault();
+      input?.focus();
+    }
+    if (event.key === "Escape" && panel) panel.hidden = true;
+  });
+</script>
+
+<style>
+  .docs-search {
+    position: relative;
+    z-index: 6;
+    width: min(100%, 35rem);
+  }
+  form {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-raised);
+  }
+  form > span {
+    padding-left: var(--space-3);
+    color: var(--muted);
+    font-size: var(--step-1);
+  }
+  input {
+    min-width: 0;
+    min-height: 2.75rem;
+    border: 0;
+    padding: var(--space-2) var(--space-3);
+    background: transparent;
+    color: var(--text);
+  }
+  button {
+    min-height: 2.75rem;
+    border: 0;
+    border-left: 1px solid var(--border);
+    padding-inline: var(--space-4);
+    background: transparent;
+    color: var(--text);
+    font-size: var(--step--1);
+    font-weight: 720;
+    cursor: pointer;
+  }
+  .search-panel {
+    position: absolute;
+    top: calc(100% + var(--space-2));
+    right: 0;
+    left: 0;
+    max-height: min(70vh, 34rem);
+    overflow: auto;
+    border: 1px solid var(--border);
+    padding: var(--space-4);
+    background: var(--surface-raised);
+    box-shadow: 0 var(--space-3) var(--space-7)
+      color-mix(in oklch, var(--text) 12%, transparent);
+  }
+  .search-status {
+    margin-bottom: var(--space-3);
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+  .search-results {
+    display: grid;
+    gap: var(--space-4);
+  }
+  .search-results :global(h3) {
+    margin: 0 0 var(--space-2);
+    color: var(--muted);
+    font-size: var(--step--1);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .search-results :global(ul) {
+    display: grid;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .search-results :global(a) {
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-3);
+    border-top: 1px solid var(--border);
+    text-decoration: none;
+  }
+  .search-results :global(a:hover),
+  .search-results :global(a:focus-visible) {
+    background: var(--surface);
+  }
+  .search-results :global(span) {
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+  .search-results :global(mark) {
+    background: color-mix(in oklch, var(--accent) 24%, transparent);
+    color: inherit;
+  }
+  .suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+  }
+  .suggestions p {
+    flex-basis: 100%;
+    margin: 0;
+    color: var(--muted);
+  }
+  .suggestions a {
+    min-height: 2.75rem;
+    display: inline-flex;
+    align-items: center;
+    font-size: var(--step--1);
+    font-weight: 700;
+  }
+  @media (max-width: 48rem) {
+    .docs-search {
+      order: 3;
+      width: 100%;
+    }
+  }
+</style>

@@ -1,0 +1,115 @@
+---
+export const prerender = true;
+import { getProjects } from "../../content-source";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import ResponsiveImage from "../../components/ResponsiveImage.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+const projects = await getProjects();
+---
+
+<BaseLayout
+  title="Selected work"
+  description="Six identity, digital, and campaign projects shaped around a clear operational outcome."
+>
+  <header class="work-head container">
+    <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Work" }]} />
+    <div>
+      <p class="eyebrow">Selected work · {projects.length} cases</p>
+      <h1>Change made visible.</h1>
+      <p class="lede">
+        Strategy earns its place when the organisation can use it. These are
+        identities, launches, and campaigns built to move a real decision.
+      </p>
+    </div>
+  </header>
+  <div class="project-list container">
+    {
+      projects.map((project, index) => (
+        <article>
+          <a
+            href={`/work/${project.id}/`}
+            aria-label={`View ${project.data.title}`}
+          >
+            <ResponsiveImage
+              src={project.data.cover}
+              alt={project.data.coverAlt}
+              ratio={project.data.coverRatio}
+            />
+          </a>
+          <div class="project-copy">
+            <p class="eyebrow">
+              {String(index + 1).padStart(2, "0")} · {project.data.clientType} ·{" "}
+              {project.data.year}
+            </p>
+            <h2>
+              <a href={`/work/${project.id}/`}>{project.data.title}</a>
+            </h2>
+            <p>{project.data.outcome}</p>
+          </div>
+        </article>
+      ))
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .work-head {
+    padding-block: var(--space-6) var(--section);
+  }
+  .work-head > div {
+    display: grid;
+    grid-template-columns: 0.55fr 1fr 0.8fr;
+    gap: var(--space-7);
+    align-items: end;
+    margin-top: var(--space-9);
+  }
+  h1 {
+    margin: 0;
+    font: 520 var(--step-4) / 0.92 var(--font-editorial);
+    letter-spacing: -0.05em;
+  }
+  .project-list {
+    padding-bottom: var(--section);
+  }
+  article {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(18rem, 0.65fr);
+    gap: var(--space-7);
+    align-items: end;
+    padding-block: var(--space-7);
+    border-top: 1px solid var(--border);
+  }
+  article:nth-child(even) {
+    grid-template-columns: minmax(18rem, 0.65fr) minmax(0, 1.35fr);
+  }
+  article:nth-child(even) > a {
+    grid-column: 2;
+  }
+  article:nth-child(even) .project-copy {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .project-copy h2 {
+    margin: var(--space-3) 0;
+    font: 520 var(--step-3) / 1 var(--font-editorial);
+  }
+  .project-copy h2 a {
+    text-decoration: none;
+  }
+  .project-copy > p:last-child {
+    color: var(--muted);
+  }
+  @media (max-width: 48rem) {
+    .work-head > div,
+    article,
+    article:nth-child(even) {
+      grid-template-columns: 1fr;
+    }
+    article:nth-child(even) > a,
+    article:nth-child(even) .project-copy {
+      grid-column: auto;
+      grid-row: auto;
+    }
+  }
+</style>

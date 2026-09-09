@@ -1,0 +1,115 @@
+---
+export const prerender = true;
+import { getArticles, renderArticle } from "../content-source";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import NewsletterForm from "../components/marketing/NewsletterForm.astro";
+import Prose from "../components/content/Prose.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { formatDate } from "../lib/locale";
+const articles = await getArticles();
+const entries = await Promise.all(
+  articles.map(async (article) => ({
+    article,
+    rendered: await renderArticle(article),
+  })),
+);
+---
+
+<BaseLayout
+  title="Changelog"
+  description="A chronological record of meaningful changes to Cairn."
+>
+  <header class="change-head container">
+    <Breadcrumbs
+      items={[{ label: "Help", href: "/" }, { label: "Changelog" }]}
+    />
+    <div>
+      <p class="eyebrow">Cairn changelog</p>
+      <h1 class="display">What changed, and why.</h1>
+      <p class="lede">
+        A concise record of new capabilities and behavior changes. Current
+        instructions live in the documentation.
+      </p>
+    </div>
+  </header>
+  <section class="timeline container" aria-label="Product changes">
+    {
+      entries.map(({ article, rendered: { Content } }) => (
+        <article id={article.id}>
+          <div class="entry-date">
+            <time datetime={article.data.publishedAt.toISOString()}>
+              {formatDate(article.data.publishedAt)}
+            </time>
+            <span>{article.data.topics.join(" · ")}</span>
+          </div>
+          <div class="entry-body">
+            <h2>{article.data.title}</h2>
+            <Prose>
+              <Content />
+            </Prose>
+          </div>
+        </article>
+      ))
+    }
+  </section>
+  <div class="newsletter-wrap container"><NewsletterForm /></div>
+</BaseLayout>
+
+<style>
+  .change-head {
+    padding-block: var(--space-6) var(--section);
+  }
+  .change-head > div:last-child {
+    display: grid;
+    grid-template-columns: 0.45fr 1fr 0.75fr;
+    gap: var(--space-7);
+    align-items: end;
+    margin-top: var(--space-9);
+  }
+  .change-head h1,
+  .change-head p {
+    margin: 0;
+  }
+  .timeline {
+    border-top: 1px solid var(--border);
+  }
+  article {
+    display: grid;
+    grid-template-columns: 0.45fr 1.55fr;
+    gap: var(--space-7);
+    padding-block: var(--space-8);
+    border-bottom: 1px solid var(--border);
+    scroll-margin-top: var(--space-7);
+  }
+  .entry-date {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2);
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+  .entry-body h2 {
+    max-width: 18ch;
+    margin: 0 0 var(--space-5);
+    font: 540 var(--step-2) / 1.1 var(--font-editorial);
+  }
+  .entry-body :global(.prose) {
+    width: 100%;
+    margin: 0;
+  }
+  .entry-body :global(.prose h2) {
+    font-size: var(--step-1);
+  }
+  .newsletter-wrap {
+    padding-block: var(--section);
+  }
+  @media (max-width: 48rem) {
+    .change-head > div:last-child,
+    article {
+      grid-template-columns: 1fr;
+    }
+    .change-head > div:last-child {
+      margin-top: var(--space-7);
+    }
+  }
+</style>

@@ -1,0 +1,1 @@
+"""Trailing-average cash forecast."""

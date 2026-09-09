@@ -1,0 +1,1401 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Fieldmark operations API",
+    "version": "1.0.0",
+    "description": "Versionless jobs, ordered checklists, photo captures, and operational health interface."
+  },
+  "components": {
+    "schemas": {
+      "Note": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 24,
+            "maxLength": 24
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "pinned": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "body",
+          "pinned",
+          "createdAt",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "PageInfo": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "hasNext": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "page",
+          "pageSize",
+          "total",
+          "hasNext"
+        ],
+        "additionalProperties": false
+      },
+      "NoteEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Note"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "NoteCollectionEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Note"
+            }
+          },
+          "pageInfo": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
+        },
+        "required": [
+          "data",
+          "pageInfo"
+        ],
+        "additionalProperties": false
+      },
+      "ErrorEnvelope": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "fields": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "requestId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "requestId"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false
+      },
+      "Job": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{24}$"
+          },
+          "site": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "address": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "windowStart": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "windowEnd": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "assigned",
+              "in-progress",
+              "done"
+            ]
+          },
+          "assigneeId": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{24}$"
+          },
+          "assigneeName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "site",
+          "address",
+          "windowStart",
+          "windowEnd",
+          "status",
+          "assigneeId",
+          "assigneeName",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "ChecklistStep": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{24}$"
+          },
+          "jobId": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{24}$"
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 180
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "check",
+              "value",
+              "photo-slot"
+            ]
+          },
+          "value": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500
+          },
+          "completedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "completedBy": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-f0-9]{24}$"
+          },
+          "syncState": {
+            "type": "string",
+            "enum": [
+              "synced",
+              "pending",
+              "failed"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "jobId",
+          "position",
+          "title",
+          "kind",
+          "value",
+          "completedAt",
+          "completedBy",
+          "syncState"
+        ],
+        "additionalProperties": false
+      },
+      "Capture": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{24}$"
+          },
+          "jobId": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{24}$"
+          },
+          "stepId": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{24}$"
+          },
+          "userId": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{24}$"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "photo": {
+            "type": "object",
+            "properties": {
+              "fileName": {
+                "type": "string"
+              },
+              "mimeType": {
+                "type": "string",
+                "enum": [
+                  "image/jpeg",
+                  "image/png"
+                ]
+              },
+              "size": {
+                "type": "integer",
+                "maximum": 5000000
+              }
+            },
+            "required": [
+              "fileName",
+              "mimeType",
+              "size"
+            ],
+            "additionalProperties": false
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "jobId",
+          "stepId",
+          "userId",
+          "note",
+          "photo",
+          "createdAt"
+        ],
+        "additionalProperties": false
+      },
+      "JobEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Job"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "JobCollectionEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Job"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "ChecklistEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChecklistStep"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "ChecklistStepEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ChecklistStep"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "CaptureEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Capture"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "parameters": {}
+  },
+  "paths": {
+    "/api/notes": {
+      "get": {
+        "summary": "List notes",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "default": ""
+            },
+            "required": false,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "updated-desc",
+                "updated-asc",
+                "title-asc",
+                "title-desc"
+              ],
+              "default": "updated-desc"
+            },
+            "required": false,
+            "name": "sort",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of notes.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": [
+                    {
+                      "id": "65a000000000000000000001",
+                      "title": "Release checklist",
+                      "body": "Confirm the migration, publish the release notes, and watch readiness after deploy.",
+                      "pinned": true,
+                      "createdAt": "2026-08-31T09:00:00.000Z",
+                      "updatedAt": "2026-09-03T08:45:00.000Z"
+                    }
+                  ],
+                  "pageInfo": {
+                    "page": 1,
+                    "pageSize": 10,
+                    "total": 18,
+                    "hasNext": true
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/NoteCollectionEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The query is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a note",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "body": {
+                    "type": "string",
+                    "maxLength": 10000,
+                    "default": ""
+                  },
+                  "pinned": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "required": [
+                  "title"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The created note.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "id": "65a000000000000000000001",
+                    "title": "Release checklist",
+                    "body": "Confirm the migration, publish the release notes, and watch readiness after deploy.",
+                    "pinned": true,
+                    "createdAt": "2026-08-31T09:00:00.000Z",
+                    "updatedAt": "2026-09-03T08:45:00.000Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/NoteEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/jobs": {
+      "get": {
+        "summary": "List field jobs",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "today",
+                "upcoming",
+                "all"
+              ],
+              "default": "all"
+            },
+            "required": false,
+            "name": "scope",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Scheduled jobs.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": [
+                    {
+                      "id": "67a000000000000000000001",
+                      "site": "Riverside pump room",
+                      "address": "14 Mill Lane",
+                      "windowStart": "2026-09-03T08:00:00.000Z",
+                      "windowEnd": "2026-09-03T10:00:00.000Z",
+                      "status": "in-progress",
+                      "assigneeId": "67c000000000000000000001",
+                      "assigneeName": "Mara Singh",
+                      "updatedAt": "2026-09-03T08:20:00.000Z"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/JobCollectionEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The scope is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/jobs/{id}": {
+      "get": {
+        "summary": "Get a field job",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{24}$"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The requested job.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "id": "67a000000000000000000001",
+                    "site": "Riverside pump room",
+                    "address": "14 Mill Lane",
+                    "windowStart": "2026-09-03T08:00:00.000Z",
+                    "windowEnd": "2026-09-03T10:00:00.000Z",
+                    "status": "in-progress",
+                    "assigneeId": "67c000000000000000000001",
+                    "assigneeName": "Mara Singh",
+                    "updatedAt": "2026-09-03T08:20:00.000Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/JobEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The job does not exist.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "JOB_NOT_FOUND",
+                    "message": "Job not found.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/jobs/{jobId}/checklist": {
+      "get": {
+        "summary": "Get an ordered job checklist",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{24}$"
+            },
+            "required": true,
+            "name": "jobId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The ordered checklist.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": [
+                    {
+                      "id": "67b010100000000000000000",
+                      "jobId": "67a000000000000000000001",
+                      "position": 1,
+                      "title": "Confirm safe access",
+                      "kind": "check",
+                      "value": null,
+                      "completedAt": null,
+                      "completedBy": null,
+                      "syncState": "synced"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ChecklistEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/checklists/{stepId}": {
+      "patch": {
+        "summary": "Complete or reopen a checklist step",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{24}$"
+            },
+            "required": true,
+            "name": "stepId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "completed": {
+                    "type": "boolean"
+                  },
+                  "value": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 500,
+                    "default": null
+                  },
+                  "assigneeId": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{24}$"
+                  },
+                  "queuedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "completed",
+                  "assigneeId",
+                  "queuedAt"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The synchronized step.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "id": "67b010100000000000000000",
+                    "jobId": "67a000000000000000000001",
+                    "position": 1,
+                    "title": "Confirm safe access",
+                    "kind": "check",
+                    "value": null,
+                    "completedAt": "2026-09-03T12:00:00.000Z",
+                    "completedBy": "67c000000000000000000001",
+                    "syncState": "synced"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ChecklistStepEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The step does not exist.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "STEP_NOT_FOUND",
+                    "message": "Checklist step not found.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The assignment changed while the update was queued.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "JOB_REASSIGNED",
+                    "message": "This job was reassigned while the update was offline. Refresh the job before retrying.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/captures": {
+      "post": {
+        "summary": "Attach a photo capture to a checklist step",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "jobId": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{24}$"
+                  },
+                  "stepId": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{24}$"
+                  },
+                  "userId": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{24}$"
+                  },
+                  "note": {
+                    "type": "string",
+                    "maxLength": 1000
+                  },
+                  "photo": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "jobId",
+                  "stepId",
+                  "userId",
+                  "note",
+                  "photo"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The stored capture metadata.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "id": "67d000000000000000000001",
+                    "jobId": "67a000000000000000000001",
+                    "stepId": "67b010300000000000000000",
+                    "userId": "67c000000000000000000001",
+                    "note": "Plate is clear and matches the work order.",
+                    "photo": {
+                      "fileName": "equipment-plate.jpg",
+                      "mimeType": "image/jpeg",
+                      "size": 842311
+                    },
+                    "createdAt": "2026-09-03T08:46:00.000Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/CaptureEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The photo or fields are invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "PHOTO_INVALID",
+                    "message": "Use one JPEG or PNG photo up to 5 MB.",
+                    "fields": {
+                      "photo": [
+                        "Use one JPEG or PNG photo up to 5 MB."
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The checklist step does not exist for this job.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "STEP_NOT_FOUND",
+                    "message": "Checklist step not found.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notes/{id}": {
+      "get": {
+        "summary": "Get a note",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{24}$"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The requested note.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "id": "65a000000000000000000001",
+                    "title": "Release checklist",
+                    "body": "Confirm the migration, publish the release notes, and watch readiness after deploy.",
+                    "pinned": true,
+                    "createdAt": "2026-08-31T09:00:00.000Z",
+                    "updatedAt": "2026-09-03T08:45:00.000Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/NoteEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The note identifier is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The note does not exist.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "NOTE_NOT_FOUND",
+                    "message": "Note not found.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "summary": "Update a note",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{24}$"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "body": {
+                    "type": "string",
+                    "maxLength": 10000,
+                    "default": ""
+                  },
+                  "pinned": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "updatedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "updatedAt"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated note.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "id": "65a000000000000000000001",
+                    "title": "Release checklist",
+                    "body": "Confirm the migration, publish the release notes, and watch readiness after deploy.",
+                    "pinned": true,
+                    "createdAt": "2026-08-31T09:00:00.000Z",
+                    "updatedAt": "2026-09-03T08:45:00.000Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/NoteEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The note does not exist.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "NOTE_NOT_FOUND",
+                    "message": "Note not found.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The update token is stale.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "NOTE_CONFLICT",
+                    "message": "This note changed after you opened it. Review the latest version and try again.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete a note",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{24}$"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The note was deleted."
+          },
+          "400": {
+            "description": "The note identifier is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The note does not exist.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "NOTE_NOT_FOUND",
+                    "message": "Note not found.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "webhooks": {}
+}

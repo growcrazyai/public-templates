@@ -1,0 +1,28 @@
+---
+export const prerender = true;
+import MarketingLayout from "../layouts/MarketingLayout.astro";
+---
+
+<MarketingLayout
+  title="Temporary interruption"
+  description="The Lattice Day site is temporarily unavailable."
+  ><section class="section error container">
+    <p class="eyebrow">500 · Signal interrupted</p><h1 class="display">
+      The line went quiet.
+    </h1><p class="lede">
+      The interruption is temporary. Return to the event page or try this route
+      again shortly.
+    </p><a class="button" href="/">Return to the event</a>
+  </section></MarketingLayout
+>
+<style>
+  .error {
+    min-height: 65vh;
+  }
+  h1 {
+    margin-block: var(--space-5);
+  }
+  a {
+    margin-top: var(--space-6);
+  }
+</style>

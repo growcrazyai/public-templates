@@ -1,0 +1,62 @@
+:root {
+  --canvas: oklch(0.975 0.006 205);
+  --sidebar: oklch(0.955 0.009 205);
+  --surface: oklch(0.995 0.003 205);
+  --surface-raised: oklch(0.94 0.012 205);
+  --foreground: oklch(0.2 0.025 205);
+  --muted-foreground: oklch(0.48 0.025 205);
+  --border: oklch(0.86 0.016 205);
+  --accent: oklch(0.48 0.105 190);
+  --accent-strong: oklch(0.39 0.105 190);
+  --accent-soft: oklch(0.91 0.04 190);
+  --accent-foreground: oklch(0.99 0.005 190);
+  --destructive: oklch(0.52 0.18 27);
+  --destructive-strong: oklch(0.44 0.18 27);
+  --destructive-foreground: oklch(0.99 0.005 27);
+  --success: oklch(0.5 0.12 150);
+  --focus: oklch(0.62 0.13 190);
+  --overlay: oklch(0.12 0.015 205 / 0.54);
+  --dialog-shadow: 0 24px 70px oklch(0.12 0.015 205 / 0.22);
+}
+
+[data-theme="dark"] {
+  --canvas: oklch(0.16 0.014 205);
+  --sidebar: oklch(0.135 0.017 205);
+  --surface: oklch(0.205 0.018 205);
+  --surface-raised: oklch(0.25 0.022 205);
+  --foreground: oklch(0.93 0.012 205);
+  --muted-foreground: oklch(0.7 0.022 205);
+  --border: oklch(0.32 0.023 205);
+  --accent: oklch(0.68 0.12 190);
+  --accent-strong: oklch(0.77 0.11 190);
+  --accent-soft: oklch(0.27 0.06 190);
+  --accent-foreground: oklch(0.13 0.02 190);
+  --destructive: oklch(0.63 0.18 27);
+  --destructive-strong: oklch(0.7 0.17 27);
+  --destructive-foreground: oklch(0.13 0.02 27);
+  --success: oklch(0.7 0.13 150);
+  --focus: oklch(0.73 0.13 190);
+  --overlay: oklch(0.04 0.01 205 / 0.72);
+  --dialog-shadow: 0 24px 70px oklch(0.03 0.01 205 / 0.5);
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-sidebar: var(--sidebar);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-strong: var(--destructive-strong);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-focus: var(--focus);
+  --color-overlay: var(--overlay);
+  --shadow-dialog: var(--dialog-shadow);
+}

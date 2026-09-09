@@ -1,0 +1,2484 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Second Shelf marketplace API",
+    "version": "1.0.0",
+    "description": "Versionless marketplace discovery, seller inventory, and enquiry interface."
+  },
+  "components": {
+    "schemas": {
+      "Note": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 24,
+            "maxLength": 24
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "pinned": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "body",
+          "pinned",
+          "createdAt",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "Seller": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "handle": {
+            "type": "string"
+          },
+          "bio": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "imagePath": {
+            "type": "string"
+          },
+          "ratingAverage": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "ratingCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "joinedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "handle",
+          "bio",
+          "location",
+          "imagePath",
+          "ratingAverage",
+          "ratingCount",
+          "joinedAt"
+        ],
+        "additionalProperties": false
+      },
+      "Listing": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "sellerId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "furniture",
+              "lighting",
+              "audio",
+              "outdoors",
+              "studio"
+            ]
+          },
+          "priceCents": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "active",
+              "paused",
+              "sold"
+            ]
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "alt": {
+                  "type": "string",
+                  "minLength": 8,
+                  "maxLength": 180
+                }
+              },
+              "required": [
+                "path",
+                "alt"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 4
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "sellerId",
+          "title",
+          "description",
+          "category",
+          "priceCents",
+          "status",
+          "images",
+          "createdAt",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "Enquiry": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "listingId": {
+            "type": "string"
+          },
+          "sellerId": {
+            "type": "string"
+          },
+          "listingTitle": {
+            "type": "string"
+          },
+          "buyerName": {
+            "type": "string"
+          },
+          "buyerEmail": {
+            "type": "string",
+            "format": "email"
+          },
+          "message": {
+            "type": "string"
+          },
+          "offerCents": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "accepted",
+              "rejected"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "listingId",
+          "sellerId",
+          "listingTitle",
+          "buyerName",
+          "buyerEmail",
+          "message",
+          "offerCents",
+          "status",
+          "createdAt",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "PageInfo": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "hasNext": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "page",
+          "pageSize",
+          "total",
+          "hasNext"
+        ],
+        "additionalProperties": false
+      },
+      "NoteEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Note"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "NoteCollectionEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Note"
+            }
+          },
+          "pageInfo": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
+        },
+        "required": [
+          "data",
+          "pageInfo"
+        ],
+        "additionalProperties": false
+      },
+      "SellerEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Seller"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "SellerCollectionEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Seller"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "ListingEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Listing"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "ListingCollectionEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Listing"
+            }
+          },
+          "pageInfo": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
+        },
+        "required": [
+          "data",
+          "pageInfo"
+        ],
+        "additionalProperties": false
+      },
+      "EnquiryEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Enquiry"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "EnquiryCollectionEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Enquiry"
+            }
+          },
+          "pageInfo": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
+        },
+        "required": [
+          "data",
+          "pageInfo"
+        ],
+        "additionalProperties": false
+      },
+      "ErrorEnvelope": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "fields": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "requestId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "requestId"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "parameters": {}
+  },
+  "paths": {
+    "/api/notes": {
+      "get": {
+        "summary": "List notes",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "default": ""
+            },
+            "required": false,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "updated-desc",
+                "updated-asc",
+                "title-asc",
+                "title-desc"
+              ],
+              "default": "updated-desc"
+            },
+            "required": false,
+            "name": "sort",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of notes.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": [
+                    {
+                      "id": "65a000000000000000000001",
+                      "title": "Release checklist",
+                      "body": "Confirm the migration, publish the release notes, and watch readiness after deploy.",
+                      "pinned": true,
+                      "createdAt": "2026-08-31T09:00:00.000Z",
+                      "updatedAt": "2026-09-03T08:45:00.000Z"
+                    }
+                  ],
+                  "pageInfo": {
+                    "page": 1,
+                    "pageSize": 10,
+                    "total": 18,
+                    "hasNext": true
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/NoteCollectionEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The query is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a note",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "body": {
+                    "type": "string",
+                    "maxLength": 10000,
+                    "default": ""
+                  },
+                  "pinned": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "required": [
+                  "title"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The created note.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "id": "65a000000000000000000001",
+                    "title": "Release checklist",
+                    "body": "Confirm the migration, publish the release notes, and watch readiness after deploy.",
+                    "pinned": true,
+                    "createdAt": "2026-08-31T09:00:00.000Z",
+                    "updatedAt": "2026-09-03T08:45:00.000Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/NoteEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sellers": {
+      "get": {
+        "summary": "List sellers",
+        "responses": {
+          "200": {
+            "description": "All seller profiles.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": [
+                    {
+                      "id": "75a000000000000000000001",
+                      "name": "Mara Wood",
+                      "handle": "mara-restores",
+                      "bio": "Restored chairs, stools, and small tables chosen for sound joinery.",
+                      "location": "Bristol",
+                      "imagePath": "/listings/seller-1.svg",
+                      "ratingAverage": 4.9,
+                      "ratingCount": 38,
+                      "joinedAt": "2025-01-12T09:00:00.000Z"
+                    },
+                    {
+                      "id": "75a000000000000000000002",
+                      "name": "Tom Vale",
+                      "handle": "vale-lights",
+                      "bio": "Rewired desk and reading lights, tested and ready for another room.",
+                      "location": "Leeds",
+                      "imagePath": "/listings/seller-2.svg",
+                      "ratingAverage": 4.8,
+                      "ratingCount": 24,
+                      "joinedAt": "2025-02-12T09:00:00.000Z"
+                    },
+                    {
+                      "id": "75a000000000000000000003",
+                      "name": "Nadia Khan",
+                      "handle": "signal-room",
+                      "bio": "Serviceable speakers, turntables, and compact listening equipment.",
+                      "location": "Manchester",
+                      "imagePath": "/listings/seller-3.svg",
+                      "ratingAverage": 4.7,
+                      "ratingCount": 51,
+                      "joinedAt": "2025-03-12T09:00:00.000Z"
+                    },
+                    {
+                      "id": "75a000000000000000000004",
+                      "name": "Eli Brooks",
+                      "handle": "north-trail",
+                      "bio": "Used outdoor kit with wear described plainly and photographed closely.",
+                      "location": "Sheffield",
+                      "imagePath": "/listings/seller-1.svg",
+                      "ratingAverage": 4.9,
+                      "ratingCount": 66,
+                      "joinedAt": "2025-04-12T09:00:00.000Z"
+                    },
+                    {
+                      "id": "75a000000000000000000005",
+                      "name": "Rina Moss",
+                      "handle": "small-press-tools",
+                      "bio": "Printmaking and bookbinding tools from a working shared studio.",
+                      "location": "London",
+                      "imagePath": "/listings/seller-2.svg",
+                      "ratingAverage": 4.6,
+                      "ratingCount": 19,
+                      "joinedAt": "2025-05-12T09:00:00.000Z"
+                    },
+                    {
+                      "id": "75a000000000000000000006",
+                      "name": "Cal Mercer",
+                      "handle": "found-and-fixed",
+                      "bio": "Useful household pieces repaired in a small workshop by the coast.",
+                      "location": "Brighton",
+                      "imagePath": "/listings/seller-3.svg",
+                      "ratingAverage": 4.8,
+                      "ratingCount": 43,
+                      "joinedAt": "2025-06-12T09:00:00.000Z"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/SellerCollectionEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sellers/{id}": {
+      "get": {
+        "summary": "Get a seller",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{24}$"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The seller profile.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "id": "75a000000000000000000001",
+                    "name": "Mara Wood",
+                    "handle": "mara-restores",
+                    "bio": "Restored chairs, stools, and small tables chosen for sound joinery.",
+                    "location": "Bristol",
+                    "imagePath": "/listings/seller-1.svg",
+                    "ratingAverage": 4.9,
+                    "ratingCount": 38,
+                    "joinedAt": "2025-01-12T09:00:00.000Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/SellerEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The identifier is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The seller does not exist.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "SELLER_NOT_FOUND",
+                    "message": "Seller not found.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/listings": {
+      "get": {
+        "summary": "Search listings",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "default": ""
+            },
+            "required": false,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "furniture",
+                    "lighting",
+                    "audio",
+                    "outdoors",
+                    "studio"
+                  ]
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    ""
+                  ]
+                }
+              ],
+              "default": ""
+            },
+            "required": false,
+            "name": "category",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 1000000,
+              "default": 0
+            },
+            "required": false,
+            "name": "minPrice",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 1000000,
+              "default": 1000000
+            },
+            "required": false,
+            "name": "maxPrice",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "draft",
+                    "active",
+                    "paused",
+                    "sold"
+                  ]
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    ""
+                  ]
+                }
+              ],
+              "default": ""
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{24}$"
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    ""
+                  ]
+                }
+              ],
+              "default": ""
+            },
+            "required": false,
+            "name": "sellerId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "newest",
+                "price-asc",
+                "price-desc"
+              ],
+              "default": "newest"
+            },
+            "required": false,
+            "name": "sort",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A filtered page of listings.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": [
+                    {
+                      "id": "75b000000000000000000001",
+                      "sellerId": "75a000000000000000000001",
+                      "title": "Oak reading chair",
+                      "description": "A low oak chair with a newly woven rush seat; two old peg repairs are visible under the arms.",
+                      "category": "furniture",
+                      "priceCents": 18900,
+                      "status": "active",
+                      "images": [
+                        {
+                          "path": "/listings/furniture.svg",
+                          "alt": "Oak reading chair photographed against a plain workshop wall"
+                        }
+                      ],
+                      "createdAt": "2026-08-01T10:00:00.000Z",
+                      "updatedAt": "2026-09-01T10:00:00.000Z"
+                    },
+                    {
+                      "id": "75b000000000000000000002",
+                      "sellerId": "75a000000000000000000002",
+                      "title": "Anglepoise work lamp",
+                      "description": "A cream steel task lamp, rewired with braided cable and fitted with a warm LED bulb.",
+                      "category": "lighting",
+                      "priceCents": 7400,
+                      "status": "active",
+                      "images": [
+                        {
+                          "path": "/listings/lighting.svg",
+                          "alt": "Anglepoise work lamp photographed against a plain workshop wall"
+                        }
+                      ],
+                      "createdAt": "2026-08-02T10:00:00.000Z",
+                      "updatedAt": "2026-09-02T10:00:00.000Z"
+                    },
+                    {
+                      "id": "75b000000000000000000003",
+                      "sellerId": "75a000000000000000000003",
+                      "title": "Walnut record stand",
+                      "description": "A narrow solid-walnut stand sized for a turntable and roughly eighty records.",
+                      "category": "furniture",
+                      "priceCents": 22600,
+                      "status": "paused",
+                      "images": [
+                        {
+                          "path": "/listings/furniture.svg",
+                          "alt": "Walnut record stand photographed against a plain workshop wall"
+                        }
+                      ],
+                      "createdAt": "2026-08-03T10:00:00.000Z",
+                      "updatedAt": "2026-09-03T10:00:00.000Z"
+                    },
+                    {
+                      "id": "75b000000000000000000004",
+                      "sellerId": "75a000000000000000000004",
+                      "title": "Compact field recorder",
+                      "description": "A two-channel recorder with windscreen, case, and a clean battery compartment.",
+                      "category": "audio",
+                      "priceCents": 12800,
+                      "status": "sold",
+                      "images": [
+                        {
+                          "path": "/listings/audio.svg",
+                          "alt": "Compact field recorder photographed against a plain workshop wall"
+                        }
+                      ],
+                      "createdAt": "2026-08-04T10:00:00.000Z",
+                      "updatedAt": "2026-09-01T10:00:00.000Z"
+                    },
+                    {
+                      "id": "75b000000000000000000005",
+                      "sellerId": "75a000000000000000000005",
+                      "title": "Canvas ridge tent",
+                      "description": "A repaired two-person cotton tent with poles, pegs, and a dry canvas storage bag.",
+                      "category": "outdoors",
+                      "priceCents": 16500,
+                      "status": "draft",
+                      "images": [
+                        {
+                          "path": "/listings/outdoors.svg",
+                          "alt": "Canvas ridge tent photographed against a plain workshop wall"
+                        }
+                      ],
+                      "createdAt": "2026-08-05T10:00:00.000Z",
+                      "updatedAt": "2026-09-02T10:00:00.000Z"
+                    },
+                    {
+                      "id": "75b000000000000000000006",
+                      "sellerId": "75a000000000000000000006",
+                      "title": "Cast-iron book press",
+                      "description": "A bench-top press with a smooth screw, 28 cm platen, and age-darkened paint.",
+                      "category": "studio",
+                      "priceCents": 31200,
+                      "status": "active",
+                      "images": [
+                        {
+                          "path": "/listings/studio.svg",
+                          "alt": "Cast-iron book press photographed against a plain workshop wall"
+                        }
+                      ],
+                      "createdAt": "2026-08-06T10:00:00.000Z",
+                      "updatedAt": "2026-09-03T10:00:00.000Z"
+                    },
+                    {
+                      "id": "75b000000000000000000007",
+                      "sellerId": "75a000000000000000000001",
+                      "title": "Beech kitchen stool",
+                      "description": "A steady turned-beech stool with a broad seat and scuffs left visible around the lower rail.",
+                      "category": "furniture",
+                      "priceCents": 6200,
+                      "status": "sold",
+                      "images": [
+                        {
+                          "path": "/listings/furniture.svg",
+                          "alt": "Beech kitchen stool photographed against a plain workshop wall"
+                        }
+                      ],
+                      "createdAt": "2026-08-07T10:00:00.000Z",
+                      "updatedAt": "2026-09-01T10:00:00.000Z"
+                    },
+                    {
+                      "id": "75b000000000000000000008",
+                      "sellerId": "75a000000000000000000002",
+                      "title": "Opal glass table light",
+                      "description": "A small brass-base lamp with an intact opal shade and inline switch.",
+                      "category": "lighting",
+                      "priceCents": 9800,
+                      "status": "active",
+                      "images": [
+                        {
+                          "path": "/listings/lighting.svg",
+                          "alt": "Opal glass table light photographed against a plain workshop wall"
+                        }
+                      ],
+                      "createdAt": "2026-08-08T10:00:00.000Z",
+                      "updatedAt": "2026-09-02T10:00:00.000Z"
+                    },
+                    {
+                      "id": "75b000000000000000000009",
+                      "sellerId": "75a000000000000000000003",
+                      "title": "Bookshelf speakers",
+                      "description": "A matched pair of walnut-veneer speakers with refoamed drivers and cloth grilles.",
+                      "category": "audio",
+                      "priceCents": 14800,
+                      "status": "active",
+                      "images": [
+                        {
+                          "path": "/listings/audio.svg",
+                          "alt": "Bookshelf speakers photographed against a plain workshop wall"
+                        }
+                      ],
+                      "createdAt": "2026-08-09T10:00:00.000Z",
+                      "updatedAt": "2026-09-03T10:00:00.000Z"
+                    },
+                    {
+                      "id": "75b00000000000000000000a",
+                      "sellerId": "75a000000000000000000004",
+                      "title": "Down sleeping bag",
+                      "description": "A three-season bag, professionally cleaned, with one patched ember mark near the foot.",
+                      "category": "outdoors",
+                      "priceCents": 11900,
+                      "status": "paused",
+                      "images": [
+                        {
+                          "path": "/listings/outdoors.svg",
+                          "alt": "Down sleeping bag photographed against a plain workshop wall"
+                        }
+                      ],
+                      "createdAt": "2026-08-10T10:00:00.000Z",
+                      "updatedAt": "2026-09-01T10:00:00.000Z"
+                    },
+                    {
+                      "id": "75b00000000000000000000b",
+                      "sellerId": "75a000000000000000000005",
+                      "title": "Lino cutting set",
+                      "description": "Six sharpened palm tools, slipstone, and a canvas roll from a teaching studio.",
+                      "category": "studio",
+                      "priceCents": 5400,
+                      "status": "sold",
+                      "images": [
+                        {
+                          "path": "/listings/studio.svg",
+                          "alt": "Lino cutting set photographed against a plain workshop wall"
+                        }
+                      ],
+                      "createdAt": "2026-08-11T10:00:00.000Z",
+                      "updatedAt": "2026-09-02T10:00:00.000Z"
+                    },
+                    {
+                      "id": "75b00000000000000000000c",
+                      "sellerId": "75a000000000000000000006",
+                      "title": "Elm side table",
+                      "description": "A compact elm table with a single drawer, cleaned runners, and an old ink mark on top.",
+                      "category": "furniture",
+                      "priceCents": 13400,
+                      "status": "draft",
+                      "images": [
+                        {
+                          "path": "/listings/furniture.svg",
+                          "alt": "Elm side table photographed against a plain workshop wall"
+                        }
+                      ],
+                      "createdAt": "2026-08-12T10:00:00.000Z",
+                      "updatedAt": "2026-09-03T10:00:00.000Z"
+                    }
+                  ],
+                  "pageInfo": {
+                    "page": 1,
+                    "pageSize": 12,
+                    "total": 30,
+                    "hasNext": true
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ListingCollectionEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The filters are invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/listings/{id}": {
+      "get": {
+        "summary": "Get a listing",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{24}$"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The requested listing.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "id": "75b000000000000000000001",
+                    "sellerId": "75a000000000000000000001",
+                    "title": "Oak reading chair",
+                    "description": "A low oak chair with a newly woven rush seat; two old peg repairs are visible under the arms.",
+                    "category": "furniture",
+                    "priceCents": 18900,
+                    "status": "active",
+                    "images": [
+                      {
+                        "path": "/listings/furniture.svg",
+                        "alt": "Oak reading chair photographed against a plain workshop wall"
+                      }
+                    ],
+                    "createdAt": "2026-08-01T10:00:00.000Z",
+                    "updatedAt": "2026-09-01T10:00:00.000Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ListingEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The identifier is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The listing does not exist.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "LISTING_NOT_FOUND",
+                    "message": "Listing not found.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "summary": "Update a seller listing",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{24}$"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "category": {
+                    "type": "string",
+                    "enum": [
+                      "furniture",
+                      "lighting",
+                      "audio",
+                      "outdoors",
+                      "studio"
+                    ]
+                  },
+                  "priceCents": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "draft",
+                      "active",
+                      "paused",
+                      "sold"
+                    ]
+                  },
+                  "images": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "path": {
+                          "type": "string"
+                        },
+                        "alt": {
+                          "type": "string",
+                          "minLength": 8,
+                          "maxLength": 180
+                        }
+                      },
+                      "required": [
+                        "path",
+                        "alt"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 1,
+                    "maxItems": 4
+                  },
+                  "updatedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "title",
+                  "description",
+                  "category",
+                  "priceCents",
+                  "status",
+                  "images",
+                  "updatedAt"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated listing.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "id": "75b000000000000000000001",
+                    "sellerId": "75a000000000000000000001",
+                    "title": "Oak reading chair",
+                    "description": "A low oak chair with a newly woven rush seat; two old peg repairs are visible under the arms.",
+                    "category": "furniture",
+                    "priceCents": 18900,
+                    "status": "active",
+                    "images": [
+                      {
+                        "path": "/listings/furniture.svg",
+                        "alt": "Oak reading chair photographed against a plain workshop wall"
+                      }
+                    ],
+                    "createdAt": "2026-08-01T10:00:00.000Z",
+                    "updatedAt": "2026-09-01T10:00:00.000Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ListingEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The listing does not exist.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "NOTE_NOT_FOUND",
+                    "message": "Note not found.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The update token is stale.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "LISTING_CONFLICT",
+                    "message": "This listing changed after you opened it. Load the current listing and try again.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/enquiries": {
+      "get": {
+        "summary": "List seller enquiries",
+        "parameters": [
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{24}$"
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    ""
+                  ]
+                }
+              ],
+              "default": ""
+            },
+            "required": false,
+            "name": "sellerId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "pending",
+                    "accepted",
+                    "rejected"
+                  ]
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    ""
+                  ]
+                }
+              ],
+              "default": ""
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of enquiries and offers.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": [
+                    {
+                      "id": "75c000000000000000000001",
+                      "listingId": "75b000000000000000000004",
+                      "sellerId": "75a000000000000000000004",
+                      "listingTitle": "Compact field recorder",
+                      "buyerName": "Anya Reed",
+                      "buyerEmail": "buyer1@example.test",
+                      "message": "Could you confirm the condition shown in the final photograph and a collection window?",
+                      "offerCents": 12800,
+                      "status": "accepted",
+                      "createdAt": "2026-09-01T11:00:00.000Z",
+                      "updatedAt": "2026-09-01T11:00:00.000Z"
+                    },
+                    {
+                      "id": "75c000000000000000000002",
+                      "listingId": "75b000000000000000000003",
+                      "sellerId": "75a000000000000000000003",
+                      "listingTitle": "Walnut record stand",
+                      "buyerName": "Drew Cole",
+                      "buyerEmail": "buyer2@example.test",
+                      "message": "Could you confirm the condition shown in the final photograph and a collection window?",
+                      "offerCents": 22100,
+                      "status": "rejected",
+                      "createdAt": "2026-09-02T11:00:00.000Z",
+                      "updatedAt": "2026-09-02T11:00:00.000Z"
+                    },
+                    {
+                      "id": "75c000000000000000000003",
+                      "listingId": "75b000000000000000000004",
+                      "sellerId": "75a000000000000000000004",
+                      "listingTitle": "Compact field recorder",
+                      "buyerName": "Priya Sen",
+                      "buyerEmail": "buyer3@example.test",
+                      "message": "Could you confirm the condition shown in the final photograph and a collection window?",
+                      "offerCents": 11800,
+                      "status": "pending",
+                      "createdAt": "2026-09-03T11:00:00.000Z",
+                      "updatedAt": "2026-09-03T11:00:00.000Z"
+                    },
+                    {
+                      "id": "75c000000000000000000004",
+                      "listingId": "75b000000000000000000005",
+                      "sellerId": "75a000000000000000000005",
+                      "listingTitle": "Canvas ridge tent",
+                      "buyerName": "Miles Grant",
+                      "buyerEmail": "buyer4@example.test",
+                      "message": "Could you confirm the condition shown in the final photograph and a collection window?",
+                      "offerCents": 16500,
+                      "status": "pending",
+                      "createdAt": "2026-09-01T11:00:00.000Z",
+                      "updatedAt": "2026-09-01T11:00:00.000Z"
+                    },
+                    {
+                      "id": "75c000000000000000000005",
+                      "listingId": "75b000000000000000000006",
+                      "sellerId": "75a000000000000000000006",
+                      "listingTitle": "Cast-iron book press",
+                      "buyerName": "Anya Reed",
+                      "buyerEmail": "buyer5@example.test",
+                      "message": "Could you confirm the condition shown in the final photograph and a collection window?",
+                      "offerCents": 30700,
+                      "status": "rejected",
+                      "createdAt": "2026-09-02T11:00:00.000Z",
+                      "updatedAt": "2026-09-02T11:00:00.000Z"
+                    },
+                    {
+                      "id": "75c000000000000000000006",
+                      "listingId": "75b000000000000000000007",
+                      "sellerId": "75a000000000000000000001",
+                      "listingTitle": "Beech kitchen stool",
+                      "buyerName": "Drew Cole",
+                      "buyerEmail": "buyer6@example.test",
+                      "message": "Could you confirm the condition shown in the final photograph and a collection window?",
+                      "offerCents": 5200,
+                      "status": "pending",
+                      "createdAt": "2026-09-03T11:00:00.000Z",
+                      "updatedAt": "2026-09-03T11:00:00.000Z"
+                    },
+                    {
+                      "id": "75c000000000000000000007",
+                      "listingId": "75b00000000000000000000b",
+                      "sellerId": "75a000000000000000000005",
+                      "listingTitle": "Lino cutting set",
+                      "buyerName": "Priya Sen",
+                      "buyerEmail": "buyer7@example.test",
+                      "message": "Could you confirm the condition shown in the final photograph and a collection window?",
+                      "offerCents": 5400,
+                      "status": "accepted",
+                      "createdAt": "2026-09-01T11:00:00.000Z",
+                      "updatedAt": "2026-09-01T11:00:00.000Z"
+                    },
+                    {
+                      "id": "75c000000000000000000008",
+                      "listingId": "75b000000000000000000009",
+                      "sellerId": "75a000000000000000000003",
+                      "listingTitle": "Bookshelf speakers",
+                      "buyerName": "Miles Grant",
+                      "buyerEmail": "buyer8@example.test",
+                      "message": "Could you confirm the condition shown in the final photograph and a collection window?",
+                      "offerCents": 14300,
+                      "status": "pending",
+                      "createdAt": "2026-09-02T11:00:00.000Z",
+                      "updatedAt": "2026-09-02T11:00:00.000Z"
+                    },
+                    {
+                      "id": "75c000000000000000000009",
+                      "listingId": "75b00000000000000000000a",
+                      "sellerId": "75a000000000000000000004",
+                      "listingTitle": "Down sleeping bag",
+                      "buyerName": "Anya Reed",
+                      "buyerEmail": "buyer9@example.test",
+                      "message": "Could you confirm the condition shown in the final photograph and a collection window?",
+                      "offerCents": 10900,
+                      "status": "rejected",
+                      "createdAt": "2026-09-03T11:00:00.000Z",
+                      "updatedAt": "2026-09-03T11:00:00.000Z"
+                    },
+                    {
+                      "id": "75c00000000000000000000a",
+                      "listingId": "75b00000000000000000000b",
+                      "sellerId": "75a000000000000000000005",
+                      "listingTitle": "Lino cutting set",
+                      "buyerName": "Drew Cole",
+                      "buyerEmail": "buyer10@example.test",
+                      "message": "Could you confirm the condition shown in the final photograph and a collection window?",
+                      "offerCents": 5400,
+                      "status": "pending",
+                      "createdAt": "2026-09-01T11:00:00.000Z",
+                      "updatedAt": "2026-09-01T11:00:00.000Z"
+                    }
+                  ],
+                  "pageInfo": {
+                    "page": 1,
+                    "pageSize": 10,
+                    "total": 12,
+                    "hasNext": true
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/EnquiryCollectionEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The filters are invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Send an enquiry or offer",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "listingId": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{24}$"
+                  },
+                  "buyerName": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 80
+                  },
+                  "buyerEmail": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "message": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 600
+                  },
+                  "offerCents": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0
+                  }
+                },
+                "required": [
+                  "listingId",
+                  "buyerName",
+                  "buyerEmail",
+                  "message",
+                  "offerCents"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The created enquiry.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "id": "75c000000000000000000003",
+                    "listingId": "75b000000000000000000004",
+                    "sellerId": "75a000000000000000000004",
+                    "listingTitle": "Compact field recorder",
+                    "buyerName": "Priya Sen",
+                    "buyerEmail": "buyer3@example.test",
+                    "message": "Could you confirm the condition shown in the final photograph and a collection window?",
+                    "offerCents": 11800,
+                    "status": "pending",
+                    "createdAt": "2026-09-03T11:00:00.000Z",
+                    "updatedAt": "2026-09-03T11:00:00.000Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/EnquiryEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The listing does not exist.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "NOTE_NOT_FOUND",
+                    "message": "Note not found.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The listing is unavailable.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "LISTING_UNAVAILABLE",
+                    "message": "This listing is not accepting enquiries.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/enquiries/{id}": {
+      "get": {
+        "summary": "Get an enquiry",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{24}$"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The requested enquiry.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "id": "75c000000000000000000001",
+                    "listingId": "75b000000000000000000004",
+                    "sellerId": "75a000000000000000000004",
+                    "listingTitle": "Compact field recorder",
+                    "buyerName": "Anya Reed",
+                    "buyerEmail": "buyer1@example.test",
+                    "message": "Could you confirm the condition shown in the final photograph and a collection window?",
+                    "offerCents": 12800,
+                    "status": "accepted",
+                    "createdAt": "2026-09-01T11:00:00.000Z",
+                    "updatedAt": "2026-09-01T11:00:00.000Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/EnquiryEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The identifier is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The enquiry does not exist.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "NOTE_NOT_FOUND",
+                    "message": "Note not found.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/enquiries/{id}/status": {
+      "patch": {
+        "summary": "Accept or reject an offer",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{24}$"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "accepted",
+                      "rejected"
+                    ]
+                  },
+                  "updatedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "status",
+                  "updatedAt"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The resolved enquiry.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "id": "75c000000000000000000001",
+                    "listingId": "75b000000000000000000004",
+                    "sellerId": "75a000000000000000000004",
+                    "listingTitle": "Compact field recorder",
+                    "buyerName": "Anya Reed",
+                    "buyerEmail": "buyer1@example.test",
+                    "message": "Could you confirm the condition shown in the final photograph and a collection window?",
+                    "offerCents": 12800,
+                    "status": "accepted",
+                    "createdAt": "2026-09-01T11:00:00.000Z",
+                    "updatedAt": "2026-09-01T11:00:00.000Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/EnquiryEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The enquiry or listing does not exist.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "NOTE_NOT_FOUND",
+                    "message": "Note not found.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The enquiry is stale, resolved, or its listing has sold.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "LISTING_SOLD",
+                    "message": "This listing has already sold.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notes/{id}": {
+      "get": {
+        "summary": "Get a note",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{24}$"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The requested note.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "id": "65a000000000000000000001",
+                    "title": "Release checklist",
+                    "body": "Confirm the migration, publish the release notes, and watch readiness after deploy.",
+                    "pinned": true,
+                    "createdAt": "2026-08-31T09:00:00.000Z",
+                    "updatedAt": "2026-09-03T08:45:00.000Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/NoteEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The note identifier is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The note does not exist.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "NOTE_NOT_FOUND",
+                    "message": "Note not found.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "summary": "Update a note",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{24}$"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "body": {
+                    "type": "string",
+                    "maxLength": 10000,
+                    "default": ""
+                  },
+                  "pinned": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "updatedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "updatedAt"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated note.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "id": "65a000000000000000000001",
+                    "title": "Release checklist",
+                    "body": "Confirm the migration, publish the release notes, and watch readiness after deploy.",
+                    "pinned": true,
+                    "createdAt": "2026-08-31T09:00:00.000Z",
+                    "updatedAt": "2026-09-03T08:45:00.000Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/NoteEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The note does not exist.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "NOTE_NOT_FOUND",
+                    "message": "Note not found.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The update token is stale.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "NOTE_CONFLICT",
+                    "message": "This note changed after you opened it. Review the latest version and try again.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete a note",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{24}$"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The note was deleted."
+          },
+          "400": {
+            "description": "The note identifier is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The note does not exist.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "NOTE_NOT_FOUND",
+                    "message": "Note not found.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "webhooks": {}
+}

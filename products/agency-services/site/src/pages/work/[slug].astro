@@ -1,0 +1,137 @@
+---
+export const prerender = true;
+import { getProject, getProjects, renderProject } from "../../content-source";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import JsonLd from "../../components/JsonLd.astro";
+import ResponsiveImage from "../../components/ResponsiveImage.astro";
+import Prose from "../../components/content/Prose.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { projectJsonLd } from "../../lib/metadata";
+
+export async function getStaticPaths() {
+  return (await getProjects()).map((project) => ({
+    params: { slug: project.id },
+  }));
+}
+
+const project = await getProject(Astro.params.slug ?? "");
+if (!project) return Astro.redirect("/404/");
+const { Content } = await renderProject(project);
+---
+
+<BaseLayout title={project.data.title} description={project.data.description}>
+  <JsonLd data={projectJsonLd(project)} />
+  <header class="case-head container">
+    <Breadcrumbs
+      items={[
+        { label: "Home", href: "/" },
+        { label: "Work", href: "/work/" },
+        { label: project.data.title },
+      ]}
+    />
+    <div>
+      <p class="eyebrow">{project.data.clientType} · {project.data.year}</p>
+      <h1>{project.data.title}</h1>
+      <p class="lede">{project.data.description}</p>
+    </div>
+  </header>
+  <div class="case-image container">
+    <ResponsiveImage
+      src={project.data.cover}
+      alt={project.data.coverAlt}
+      ratio={project.data.coverRatio}
+      priority
+    />
+  </div>
+  <div class="case-body container">
+    <aside>
+      <p class="eyebrow">Nearfield’s role</p>
+      <ul>{project.data.role.map((item) => <li>{item}</li>)}</ul>
+      <a href={`/services/${project.data.service}/`}>Explore the service</a>
+    </aside>
+    <div>
+      <section class="outcome">
+        <p class="eyebrow">Outcome</p>
+        <p>{project.data.outcome}</p>
+      </section>
+      <Prose><Content /></Prose>
+      {
+        project.data.quote && (
+          <blockquote>
+            <p>“{project.data.quote.text}”</p>
+            <footer>
+              {project.data.quote.name}, {project.data.quote.role}
+            </footer>
+          </blockquote>
+        )
+      }
+      <a class="button" href={`/contact/?service=${project.data.service}`}>
+        Start a related project
+      </a>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .case-head {
+    padding-block: var(--space-6) var(--space-8);
+  }
+  .case-head > div {
+    display: grid;
+    grid-template-columns: 0.45fr 1fr 0.8fr;
+    gap: var(--space-7);
+    align-items: end;
+    margin-top: var(--space-9);
+  }
+  h1 {
+    margin: 0;
+    font: 520 var(--step-4) / 0.92 var(--font-editorial);
+    letter-spacing: -0.05em;
+  }
+  .case-image :global(img) {
+    max-height: 42rem;
+  }
+  .case-body {
+    display: grid;
+    grid-template-columns: 0.5fr 1.5fr;
+    gap: var(--space-8);
+    padding-block: var(--section);
+  }
+  aside ul {
+    padding: 0;
+    list-style: none;
+  }
+  aside li {
+    padding-block: var(--space-2);
+    border-bottom: 1px solid var(--border);
+  }
+  .outcome {
+    margin-bottom: var(--space-8);
+    border-top: 0.3rem solid var(--accent);
+    padding-top: var(--space-4);
+  }
+  .outcome > p:last-child {
+    max-width: 30ch;
+    font: 450 var(--step-2) / 1.25 var(--font-editorial);
+  }
+  .case-body :global(.prose) {
+    width: 100%;
+  }
+  blockquote {
+    margin: var(--space-8) 0;
+    padding: var(--space-7);
+    background: var(--surface);
+  }
+  blockquote p {
+    font: 450 var(--step-2) / 1.25 var(--font-editorial);
+  }
+  blockquote footer {
+    color: var(--muted);
+  }
+  @media (max-width: 48rem) {
+    .case-head > div,
+    .case-body {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

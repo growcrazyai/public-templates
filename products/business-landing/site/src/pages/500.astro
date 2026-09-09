@@ -1,0 +1,28 @@
+---
+export const prerender = true;
+import MarketingLayout from "../layouts/MarketingLayout.astro";
+---
+
+<MarketingLayout
+  title="Temporary interruption"
+  description="The Rookwood Joinery site is temporarily unavailable."
+  ><section class="section error container">
+    <p class="eyebrow">500 · Work paused</p><h1 class="display">
+      The bench needs a moment.
+    </h1><p class="lede">
+      The interruption is temporary. Return home or try this route again
+      shortly.
+    </p><a class="button" href="/">Return home</a>
+  </section></MarketingLayout
+>
+<style>
+  .error {
+    min-height: 65vh;
+  }
+  h1 {
+    margin-block: var(--space-5);
+  }
+  a {
+    margin-top: var(--space-6);
+  }
+</style>

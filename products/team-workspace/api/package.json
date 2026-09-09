@@ -1,0 +1,41 @@
+{
+  "name": "web-app-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=24.20.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "contract:check": "node --import tsx src/openapi/generate.ts --check",
+    "contract:write": "node --import tsx src/openapi/generate.ts contracts/openapi.json",
+    "seed": "node --import tsx src/seed/seed.ts",
+    "start": "node dist/src/server.js",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "dev": "node --watch dist/src/server.js"
+  },
+  "dependencies": {
+    "@asteasolutions/zod-to-openapi": "9.1.0",
+    "express": "5.2.1",
+    "helmet": "8.3.0",
+    "migrate-mongo": "14.0.7",
+    "mongodb": "7.6.0",
+    "pino": "10.3.1",
+    "pino-http": "11.0.0",
+    "ws": "8.21.3",
+    "zod": "4.5.4"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.6",
+    "@types/node": "24.10.13",
+    "@types/supertest": "7.2.0",
+    "@types/ws": "8.18.1",
+    "supertest": "7.2.2",
+    "tsx": "4.21.0",
+    "typescript": "6.0.3",
+    "vitest": "4.1.11"
+  }
+}

@@ -1,0 +1,45 @@
+---
+export const prerender = true;
+import {
+  getArticle,
+  getArticles,
+  getAuthor,
+  getRelatedArticles,
+  renderArticle,
+} from "../../content-source";
+import ArticleHeader from "../../components/content/ArticleHeader.astro";
+import AuthorCard from "../../components/content/AuthorCard.astro";
+import Prose from "../../components/content/Prose.astro";
+import RelatedArticles from "../../components/content/RelatedArticles.astro";
+import ShareLinks from "../../components/content/ShareLinks.astro";
+import TableOfContents from "../../components/content/TableOfContents.astro";
+import ArticleLayout from "../../layouts/ArticleLayout.astro";
+import { absoluteUrl, articleUrl } from "../../lib/urls";
+
+export async function getStaticPaths() {
+  return (await getArticles()).map((article) => ({
+    params: { slug: article.id },
+  }));
+}
+
+const article = await getArticle(Astro.params.slug ?? "");
+if (!article) return Astro.redirect("/404/");
+const author = await getAuthor(article.data.author);
+if (!author) throw new Error(`Missing author ${article.data.author}`);
+const related = await getRelatedArticles(article);
+const { Content, headings } = await renderArticle(article);
+---
+
+<ArticleLayout article={article} authorName={author.data.name}>
+  <article>
+    <ArticleHeader article={article} author={author} />
+    <TableOfContents headings={headings} />
+    <Prose><Content /></Prose>
+    <ShareLinks
+      title={article.data.title}
+      url={absoluteUrl(articleUrl(article.id))}
+    />
+    <AuthorCard author={author} />
+  </article>
+  <RelatedArticles articles={related} />
+</ArticleLayout>

@@ -1,0 +1,141 @@
+<section class="search-island" aria-labelledby="search-title">
+  <div class="search-heading">
+    <div>
+      <p class="eyebrow">Search the studio notes</p><h2 id="search-title">
+        Find an insight
+      </h2>
+    </div><p>
+      Search titles, summaries, and topics. All three insights remain below.
+    </p>
+  </div>
+  <form role="search">
+    <label for="article-search">Search articles</label><div class="search-row">
+      <input
+        id="article-search"
+        name="q"
+        type="search"
+        minlength="2"
+        autocomplete="off"
+        placeholder="Try “positioning” or “launch”"
+      /><button class="button" type="submit">Search</button>
+    </div>
+  </form>
+  <p class="search-status" role="status" aria-live="polite"></p>
+  <ol class="search-results"></ol>
+</section>
+<script>
+  type Result = {
+    slug: string;
+    title: string;
+    description: string;
+    topics: string[];
+  };
+  const root = document.querySelector<HTMLElement>(".search-island");
+  const form = root?.querySelector<HTMLFormElement>("form");
+  const status = root?.querySelector<HTMLElement>(".search-status");
+  const list = root?.querySelector<HTMLOListElement>(".search-results");
+  form?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const query = String(new FormData(form).get("q") ?? "").trim();
+    if (query.length < 2) {
+      if (status) status.textContent = "Enter at least two characters.";
+      return;
+    }
+    if (status) status.textContent = "Searching…";
+    if (list) list.replaceChildren();
+    try {
+      const response = await fetch(
+        `/api/search?q=${encodeURIComponent(query)}`,
+      );
+      if (!response.ok) throw new Error("search unavailable");
+      const payload = (await response.json()) as { results: Result[] };
+      if (status)
+        status.textContent = payload.results.length
+          ? `${payload.results.length} result${payload.results.length === 1 ? "" : "s"}.`
+          : "No matching insights.";
+      for (const result of payload.results) {
+        const item = document.createElement("li");
+        const link = document.createElement("a");
+        link.href = `/articles/${result.slug}/`;
+        link.textContent = result.title;
+        const description = document.createElement("p");
+        description.textContent = result.description;
+        item.append(link, description);
+        list?.append(item);
+      }
+    } catch {
+      if (status)
+        status.textContent =
+          "Search is temporarily unavailable. The archive remains below.";
+    }
+  });
+</script>
+<style>
+  .search-island {
+    padding: var(--space-6);
+    background: var(--surface);
+    border-inline-start: 0.4rem solid var(--accent);
+  }
+  .search-heading {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-6);
+    align-items: end;
+  }
+  h2 {
+    margin: 0;
+    font: 580 var(--step-2)/1.1 var(--font-editorial);
+  }
+  .search-heading > p {
+    color: var(--muted);
+  }
+  form {
+    margin-top: var(--space-5);
+  }
+  label {
+    display: block;
+    margin-bottom: var(--space-2);
+    font-size: var(--step--1);
+    font-weight: 700;
+  }
+  .search-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--space-2);
+  }
+  input {
+    min-height: 2.75rem;
+    width: 100%;
+    border: 1px solid var(--border);
+    background: var(--surface-raised);
+    color: var(--text);
+    padding: var(--space-3);
+  }
+  .search-results {
+    display: grid;
+    gap: var(--space-3);
+    list-style: none;
+    padding: 0;
+  }
+  .search-results :global(li) {
+    border-top: 1px solid var(--border);
+    padding-top: var(--space-3);
+  }
+  .search-results :global(a) {
+    font-weight: 750;
+  }
+  .search-results :global(p) {
+    margin: var(--space-1) 0 0;
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+  @media (max-width: 38rem) {
+    .search-heading {
+      grid-template-columns: 1fr;
+      gap: var(--space-2);
+    }
+    .search-row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

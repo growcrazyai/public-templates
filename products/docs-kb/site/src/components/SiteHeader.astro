@@ -1,0 +1,61 @@
+---
+import PrimaryNav from "./PrimaryNav.astro";
+import SearchIsland from "./SearchIsland.astro";
+import ThemeToggle from "./ThemeToggle.astro";
+---
+
+<header>
+  <div class="header-inner container">
+    <a class="wordmark" href="/" aria-label="Cairn Help home"
+      ><span>CAIRN</span><span>HELP</span></a
+    >
+    <div class="header-search"><SearchIsland /></div>
+    <div class="actions"><PrimaryNav /><ThemeToggle /></div>
+  </div>
+</header>
+<style>
+  header {
+    border-bottom: 1px solid var(--border);
+  }
+  .header-inner {
+    min-height: 5rem;
+    display: grid;
+    grid-template-columns: auto minmax(16rem, 35rem) auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+  .wordmark {
+    display: grid;
+    line-height: 0.78;
+    font-weight: 850;
+    letter-spacing: -0.06em;
+    text-decoration: none;
+  }
+  .wordmark span:last-child {
+    color: var(--accent);
+  }
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  .header-search {
+    width: 100%;
+  }
+  @media (max-width: 64rem) {
+    .header-inner {
+      grid-template-columns: 1fr auto;
+      padding-block: var(--space-3);
+    }
+    .header-inner {
+      min-height: 4rem;
+    }
+    .header-search {
+      grid-column: 1 / -1;
+    }
+    .actions {
+      gap: 0;
+    }
+  }
+</style>

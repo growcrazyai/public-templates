@@ -1,0 +1,56 @@
+set shell := ["bash", "-euo", "pipefail", "-c"]
+
+gate-api:
+    node scripts/check-boundary.mjs api
+    cd api && uv sync --frozen --all-groups
+    cd api && ruff check .
+    cd api && ruff format --check .
+    cd api && uv run mypy src scripts tests
+    cd api && uv run pytest
+    cd api && contract_tmp="$(mktemp -d .gate-tmp.XXXXXX)"; trap 'rm -rf "$contract_tmp"' EXIT; uv run python -m scripts.emit_openapi "$contract_tmp/openapi.json"; cmp "$contract_tmp/openapi.json" contracts/openapi.json
+    cd api && uv run alembic upgrade head --sql >/dev/null
+
+gate-web:
+    node scripts/check-boundary.mjs web
+    cd web && pnpm install --frozen-lockfile
+    cd web && pnpm lint
+    cd web && pnpm typecheck
+    cd web && pnpm test
+    cd web && pnpm contract:check
+    cd web && pnpm build
+
+gate-db:
+    root="$(mktemp -d .gate-tmp.XXXXXX)"; cleanup() { if [[ -f "$root/data/postmaster.pid" ]]; then pg_ctl -D "$root/data" -m fast -w stop >/dev/null; fi; rm -rf "$root"; }; trap cleanup EXIT; initdb -D "$root/data" -A trust -U postgres >/dev/null; port="$(node -e "const n=require('net').createServer();n.listen(0,'127.0.0.1',()=>{console.log(n.address().port);n.close()})")"; pg_ctl -D "$root/data" -o "-F -p $port -h 127.0.0.1 -k ''" -w start >/dev/null; pg_isready -h 127.0.0.1 -p "$port" -U postgres | grep -q 'accepting connections'
+
+gate-seams:
+    cd seam && pnpm install --frozen-lockfile
+    root="$(mktemp -d .gate-tmp.XXXXXX)"; api_pid=""; cleanup() { if [[ -n "$api_pid" ]]; then kill "$api_pid" 2>/dev/null || true; wait "$api_pid" 2>/dev/null || true; fi; if [[ -f "$root/data/postmaster.pid" ]]; then pg_ctl -D "$root/data" -m fast -w stop >/dev/null; fi; rm -rf "$root"; }; trap cleanup EXIT; initdb -D "$root/data" -A trust -U postgres >/dev/null; db_port="$(node -e "const n=require('net').createServer();n.listen(0,'127.0.0.1',()=>{console.log(n.address().port);n.close()})")"; pg_ctl -D "$root/data" -l "$root/postgres.log" -o "-F -p $db_port -h 127.0.0.1 -k ''" -w start >/dev/null; createdb -h 127.0.0.1 -p "$db_port" -U postgres data_app; database_url="postgresql+psycopg://postgres@127.0.0.1:$db_port/data_app"; (cd api && DATABASE_URL="$database_url" uv run python -m src.seed.seed); psql -h 127.0.0.1 -p "$db_port" -U postgres -d data_app -c "TRUNCATE events" >/dev/null; api_port="$(node -e "const n=require('net').createServer();n.listen(0,'127.0.0.1',()=>{console.log(n.address().port);n.close()})")"; (cd api && DATABASE_URL="$database_url" exec uv run uvicorn src.main:app --host 127.0.0.1 --port "$api_port") >"$root/api.log" 2>&1 & api_pid=$!; API_URL="http://127.0.0.1:$api_port" node --input-type=module -e 'const url=process.env.API_URL+"/health/ready"; let ready=false; for(let attempt=0;attempt<100;attempt++){try{if((await fetch(url)).ok){ready=true;break}}catch{} await new Promise(resolve=>setTimeout(resolve,100))} if(!ready)process.exit(1)'; if ! API_URL="http://127.0.0.1:$api_port" pnpm --dir seam test; then cat "$root/api.log"; exit 1; fi
+
+build-dev-serving-host:
+    cd dev-serving-host && bun run build
+
+gate-dev-serving-host:
+    cd dev-serving-host && bun install --frozen-lockfile && bun test && bun run build
+
+gate: gate-web gate-api gate-db gate-dev-serving-host gate-seams
+
+serve-web:
+    W="${SDLC_WORKSPACE_ROOT:?workspace-binding-required}"; [[ "$W" = /* && -d "$W/web" && -f "$W/web/package.json" ]] || { echo workspace-component-mismatch >&2; exit 1; }; cd "$W/web" && exec node scripts/dev.mjs "${API_URL:?api-binding-required}" "${PORT:-3000}"
+
+serve-api:
+    W="${SDLC_WORKSPACE_ROOT:?workspace-binding-required}"; [[ "$W" = /* && -d "$W/api" && -f "$W/api/pyproject.toml" ]] || { echo workspace-component-mismatch >&2; exit 1; }; cd "$W/api" && uv run --no-sync python -m src.bootstrap.start && exec uv run --no-sync uvicorn src.main:app --host 0.0.0.0 --port "${PORT:-8000}" --reload --reload-dir src
+
+serve-db:
+    data_dir="${SDLC_COMPONENT_STATE_DIR:?component-state-required}"; [[ "$data_dir" = /* ]] || { echo component-state-must-be-absolute >&2; exit 1; }; mkdir -p "$data_dir"; if [[ ! -f "$data_dir/PG_VERSION" ]]; then [[ -z "$(ls -A "$data_dir")" ]] || { echo database-cluster-unmanaged >&2; exit 1; }; initdb -D "$data_dir" -A trust -U postgres; fi; exec postgres -D "$data_dir" -k '' -h 127.0.0.1 -p "${PORT:-5432}"
+
+seed:
+    cd api && uv run python -m src.seed.seed
+
+pack-web:
+    bash scripts/pack-launcher.sh web web/dev-loop.tgz
+
+pack-api:
+    bash scripts/pack-launcher.sh api api/dev-loop.tgz
+
+pack-db:
+    bash scripts/pack-launcher.sh db db-dev-loop.tgz

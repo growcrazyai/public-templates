@@ -1,0 +1,129 @@
+---
+export const prerender = true;
+import { getAuthors } from "../content-source";
+import AuthorCard from "../components/content/AuthorCard.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import ResponsiveImage from "../components/ResponsiveImage.astro";
+import MarketingLayout from "../layouts/MarketingLayout.astro";
+import signal from "../assets/editorial/signal-garden.png";
+
+const authors = await getAuthors();
+---
+
+<MarketingLayout
+  title="About Nearfield"
+  description="A four-person strategy and design studio helping organisations make change legible."
+>
+  <section class="section about-head container">
+    <div>
+      <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "About" }]} />
+      <p class="eyebrow">About Nearfield</p>
+      <h1 class="display">Close enough to find the real decision.</h1>
+    </div>
+    <p class="lede">
+      We are a four-person strategy and design studio in Glasgow. We work with
+      organisations at a point of change, when the old story no longer fits and
+      the next one has to earn belief.
+    </p>
+  </section>
+  <section class="surface section">
+    <div class="values container">
+      <h2 class="section-title">The way we work</h2>
+      <ol>
+        <li>
+          <strong>Find the useful edge.</strong>
+          <p>
+            We locate the choice that will make the rest of the brief clearer.
+          </p>
+        </li>
+        <li>
+          <strong>Make it together.</strong>
+          <p>
+            Client knowledge stays in the room from first proposition to final
+            system.
+          </p>
+        </li>
+        <li>
+          <strong>Test ordinary use.</strong>
+          <p>
+            A strong idea has to survive a sales deck, a mobile screen, and a
+            rushed Monday.
+          </p>
+        </li>
+      </ol>
+    </div>
+  </section>
+  <section class="section studio container">
+    <ResponsiveImage
+      src={signal}
+      alt="Layered garden forms connected by a single bright signal line"
+      ratio="wide"
+    />
+    <div>
+      <p class="eyebrow">Small by design</p>
+      <h2 class="section-title">
+        The people making the work stay in the conversation.
+      </h2>
+      <p class="lede">
+        No relay race between a pitch team and a delivery team. We bring in a
+        trusted specialist only when the work genuinely calls for one.
+      </p>
+    </div>
+  </section>
+  <section class="section container">
+    <p class="eyebrow">The team · {authors.length}</p>
+    <div class="team">
+      {authors.map((author) => <AuthorCard author={author} />)}
+    </div>
+  </section>
+</MarketingLayout>
+
+<style>
+  .about-head,
+  .values,
+  .studio {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: var(--space-8);
+    align-items: end;
+  }
+  .about-head .eyebrow {
+    margin-top: var(--space-8);
+  }
+  .about-head h1 {
+    max-width: 12ch;
+  }
+  .values h2 {
+    align-self: start;
+  }
+  ol {
+    display: grid;
+    gap: var(--space-5);
+    margin: 0;
+    list-style: decimal-leading-zero;
+  }
+  li {
+    padding-left: var(--space-3);
+  }
+  li p {
+    color: var(--muted);
+  }
+  .studio {
+    grid-template-columns: 0.9fr 1.1fr;
+    align-items: center;
+  }
+  .team {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-5);
+    margin-top: var(--space-6);
+  }
+  @media (max-width: 48rem) {
+    .about-head,
+    .values,
+    .studio,
+    .team {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,242 @@
+---
+export const prerender = true;
+import { getImage } from "astro:assets";
+import { getProject, getProjects, renderProject } from "../../content-source";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import ResponsiveImage from "../../components/ResponsiveImage.astro";
+import Prose from "../../components/content/Prose.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { projectJsonLd } from "../../lib/metadata";
+import { absoluteUrl } from "../../lib/urls";
+
+export async function getStaticPaths() {
+  return (await getProjects()).map((project) => ({
+    params: { slug: project.id },
+  }));
+}
+
+const project = await getProject(Astro.params.slug ?? "");
+if (!project) return Astro.redirect("/404/");
+const { Content } = await renderProject(project);
+const socialImage = await getImage({
+  src: project.data.cover,
+  width: 1200,
+  height: 630,
+  fit: "cover",
+  format: "webp",
+});
+---
+
+<BaseLayout
+  title={project.data.title}
+  description={project.data.description}
+  image={absoluteUrl(socialImage.src)}
+  jsonLd={projectJsonLd(project)}
+>
+  <>
+    <header class="case-head container">
+      <Breadcrumbs
+        items={[
+          { label: "Home", href: "/" },
+          { label: "Work", href: "/work/" },
+          { label: project.data.title },
+        ]}
+      />
+      <div class="title-row">
+        <p class="eyebrow">{project.data.clientType} / {project.data.year}</p>
+        <h1>{project.data.title}</h1>
+      </div>
+      <div class="case-facts">
+        <p>{project.data.description}</p>
+        <dl>
+          <div><dt>Role</dt><dd>{project.data.role.join(" · ")}</dd></div>
+          <div><dt>Year</dt><dd>{project.data.year}</dd></div>
+        </dl>
+      </div>
+    </header>
+
+    <div class="cover container">
+      <ResponsiveImage
+        src={project.data.cover}
+        alt={project.data.coverAlt}
+        ratio={project.data.coverRatio}
+        priority
+      />
+    </div>
+
+    <article class="case-body">
+      <Prose><Content /></Prose>
+      {
+        project.data.gallery ? (
+          <div
+            class="gallery"
+            aria-label={`${project.data.title} project gallery`}
+          >
+            {project.data.gallery.map((item, index) => (
+              <figure class:list={{ full: index === 0 || index === 2 }}>
+                <ResponsiveImage
+                  src={item.image}
+                  alt={item.alt}
+                  ratio={item.ratio}
+                />
+              </figure>
+            ))}
+          </div>
+        ) : (
+          <aside class="no-gallery container" aria-label="Project media note">
+            <p class="eyebrow">Image archive in progress</p>
+            <p>
+              North Window opened before its commissioned photography was ready.
+              The cover shows the text-led launch system; no gallery has been
+              invented for this case study.
+            </p>
+          </aside>
+        )
+      }
+      <section class="outcome container">
+        <p class="eyebrow">Outcome</p>
+        <p>{project.data.outcome}</p>
+      </section>
+    </article>
+
+    <nav class="next container" aria-label="More work">
+      <a href="/work/">View all work</a>
+      <a href="/contact/">Discuss a project →</a>
+    </nav>
+  </>
+</BaseLayout>
+
+<style>
+  .case-head {
+    padding-block: var(--space-6) var(--space-8);
+  }
+  .title-row {
+    display: grid;
+    grid-template-columns: 0.45fr 1.55fr;
+    gap: var(--space-7);
+    align-items: start;
+    margin-top: var(--space-9);
+  }
+  h1 {
+    max-width: 12ch;
+    margin: 0;
+    font: 520 clamp(3.5rem, 9vw, 8.4rem) / 0.88 var(--font-editorial);
+    letter-spacing: -0.06em;
+  }
+  .case-facts {
+    display: grid;
+    grid-template-columns: 1.25fr 0.75fr;
+    gap: var(--space-8);
+    align-items: end;
+    margin: var(--space-8) 0 0 28%;
+  }
+  .case-facts > p {
+    margin: 0;
+    font-size: var(--step-1);
+    line-height: 1.45;
+  }
+  dl {
+    margin: 0;
+  }
+  dl div {
+    display: grid;
+    grid-template-columns: 4rem 1fr;
+    gap: var(--space-3);
+    padding-block: var(--space-2);
+    border-top: 1px solid var(--border);
+    font-size: var(--step--1);
+  }
+  dt {
+    color: var(--muted);
+  }
+  dd {
+    margin: 0;
+  }
+  .cover :global(picture),
+  .cover :global(img) {
+    width: 100%;
+    max-height: 80vh;
+  }
+  .case-body {
+    padding-block: var(--section);
+  }
+  .gallery {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-5);
+    width: min(100% - 2 * var(--gutter), var(--container));
+    margin: var(--section) auto 0;
+  }
+  figure {
+    margin: 0;
+    background: var(--surface);
+  }
+  figure.full {
+    grid-column: 1 / -1;
+    width: calc(100% + 2 * var(--gutter));
+    margin-inline: calc(-1 * var(--gutter));
+  }
+  figure :global(picture),
+  figure :global(img) {
+    width: 100%;
+  }
+  .no-gallery {
+    margin-top: var(--section);
+    border-block: 1px solid var(--border);
+    padding-block: var(--space-8);
+  }
+  .no-gallery p:last-child {
+    max-width: 42ch;
+    margin: var(--space-4) 0 0 35%;
+    font: 450 var(--step-2) / 1.25 var(--font-editorial);
+  }
+  .outcome {
+    display: grid;
+    grid-template-columns: 0.45fr 1.55fr;
+    gap: var(--space-7);
+    margin-top: var(--section);
+    padding-block: var(--space-8);
+    border-block: 1px solid var(--border);
+  }
+  .outcome p:last-child {
+    max-width: 29ch;
+    margin: 0;
+    font: 450 var(--step-2) / 1.25 var(--font-editorial);
+  }
+  .next {
+    display: flex;
+    justify-content: space-between;
+    padding-block: var(--space-7) var(--section);
+  }
+  .next a {
+    min-height: 2.75rem;
+    display: inline-flex;
+    align-items: center;
+    font-weight: 700;
+  }
+  @media (max-width: 44rem) {
+    .title-row,
+    .case-facts,
+    .outcome {
+      grid-template-columns: 1fr;
+      margin-left: 0;
+    }
+    .title-row {
+      margin-top: var(--space-7);
+    }
+    h1 {
+      font-size: clamp(3.4rem, 18vw, 5.5rem);
+    }
+    .gallery {
+      grid-template-columns: 1fr;
+    }
+    figure.full {
+      grid-column: auto;
+      width: auto;
+      margin-inline: 0;
+    }
+    .no-gallery p:last-child {
+      margin-left: 0;
+    }
+  }
+</style>

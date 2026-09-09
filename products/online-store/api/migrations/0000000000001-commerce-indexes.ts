@@ -1,0 +1,3 @@
+import type { Db } from "mongodb";
+export async function up(database:Db):Promise<void>{const state=database.collection("commerce_state");await state.createIndex({"products.slug":1},{name:"commerce_product_slug"});await state.createIndex({"orders.number":1},{name:"commerce_order_number"});await state.createIndex({"events.eventId":1},{name:"commerce_event_id"});}
+export async function down(database:Db):Promise<void>{const state=database.collection("commerce_state");await state.dropIndex("commerce_product_slug");await state.dropIndex("commerce_order_number");await state.dropIndex("commerce_event_id");}

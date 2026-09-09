@@ -1,0 +1,24 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+import { Icon, type IconName } from "@/components/ui/icon";
+import { cn } from "@/lib/cn";
+
+export function NavItem({ href, icon, label, collapsed = false, onNavigate }: { href: string; icon: IconName; label: string; collapsed?: boolean; onNavigate?: () => void }) {
+  const pathname = usePathname();
+  const active = pathname === href || (href !== "/overview" && pathname.startsWith(`${href}/`));
+  return (
+    <Link
+      aria-current={active ? "page" : undefined}
+      className={cn("group flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-surface-raised hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus", active && "bg-accent-soft text-accent-strong", collapsed && "justify-center px-0")}
+      href={href}
+      onClick={() => onNavigate?.()}
+      title={collapsed ? label : undefined}
+    >
+      <Icon className="size-5 shrink-0" name={icon} />
+      <span className={cn(collapsed && "sr-only")}>{label}</span>
+    </Link>
+  );
+}

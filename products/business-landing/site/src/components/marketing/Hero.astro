@@ -1,0 +1,87 @@
+---
+import ResponsiveImage from "../ResponsiveImage.astro";
+import tools from "../../assets/editorial/quiet-tools.png";
+interface Props {
+  eyebrow: string;
+  title: string;
+  lede: string;
+}
+const { eyebrow, title, lede } = Astro.props;
+---
+
+<section class="hero container">
+  <div class="hero-copy">
+    <p class="eyebrow">{eyebrow}</p><h1 class="display">{title}</h1><p
+      class="lede"
+    >
+      {lede}
+    </p><div class="hero-actions">
+      <a class="button" href="#contact">Discuss your room</a><a
+        class="text-link"
+        href="#services">See our services →</a
+      >
+    </div>
+  </div>
+  <div class="hero-image">
+    <ResponsiveImage
+      src={tools}
+      alt="Abstract line drawing of a cabinetmaker's square, wheel, and cutting guide"
+      ratio="wide"
+      priority
+    /><p><span>Now booking</span> Surveys from late November</p>
+  </div>
+</section>
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(20rem, 0.95fr);
+    gap: clamp(2rem, 7vw, 7rem);
+    align-items: end;
+    padding-block: clamp(4rem, 10vw, 9rem);
+  }
+  h1 {
+    max-width: 10ch;
+    margin-block: var(--space-4) var(--space-5);
+  }
+  .hero-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+    margin-top: var(--space-6);
+  }
+  .text-link {
+    font-size: var(--step--1);
+    font-weight: 700;
+  }
+  .hero-image {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    justify-content: end;
+  }
+  .hero-image :global(picture) {
+    transform: translateY(-1.5rem);
+  }
+  .hero-image p {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin: 0;
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+  .hero-image span {
+    color: var(--text);
+    font-weight: 700;
+  }
+  @media (max-width: 48rem) {
+    .hero {
+      grid-template-columns: 1fr;
+    }
+    .hero-image :global(picture) {
+      transform: none;
+    }
+  }
+</style>

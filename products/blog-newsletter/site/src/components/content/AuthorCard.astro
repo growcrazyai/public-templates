@@ -1,0 +1,63 @@
+---
+import type { Author } from "../../content-source";
+import ResponsiveImage from "../ResponsiveImage.astro";
+interface Props {
+  author: Author;
+}
+const { author } = Astro.props;
+const headingId = `author-${author.id}`;
+---
+
+<aside class="author-card" aria-labelledby={headingId}>
+  <ResponsiveImage
+    src={author.data.avatar}
+    alt={author.data.avatarAlt}
+    ratio="square"
+  /><div>
+    <p class="eyebrow">About the author</p><h2 id={headingId}>
+      <a href={`/authors/${author.id}/`}>{author.data.name}</a>
+    </h2><p class="role">{author.data.role}</p><p>{author.data.bio}</p><a
+      class="all-writing"
+      href={`/authors/${author.id}/`}>All writing →</a
+    >
+  </div>
+</aside>
+<style>
+  .author-card {
+    width: min(100% - 2 * var(--gutter), var(--content));
+    margin: var(--space-8) auto;
+    display: grid;
+    grid-template-columns: 9rem 1fr;
+    gap: var(--space-5);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--border);
+  }
+  .author-card :global(picture) {
+    border-radius: 50%;
+    overflow: hidden;
+  }
+  h2 {
+    margin: var(--space-2) 0 0;
+    font: 570 var(--step-2)/1.1 var(--font-editorial);
+  }
+  h2 a {
+    text-decoration: none;
+  }
+  .role {
+    color: var(--accent-strong);
+    font-size: var(--step--1);
+    font-weight: 700;
+  }
+  .all-writing {
+    min-height: 2.75rem;
+    display: inline-flex;
+    align-items: center;
+    font-size: var(--step--1);
+    font-weight: 750;
+  }
+  @media (max-width: 34rem) {
+    .author-card {
+      grid-template-columns: 5rem 1fr;
+    }
+  }
+</style>

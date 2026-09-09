@@ -1,0 +1,202 @@
+---
+export const prerender = true;
+import { docSections, getDocs } from "../content-source";
+import BaseLayout from "../layouts/BaseLayout.astro";
+const docs = await getDocs();
+---
+
+<BaseLayout>
+  <section class="help-hero container" aria-labelledby="help-title">
+    <p class="eyebrow">Cairn knowledge base</p>
+    <h1 id="help-title">How can we help?</h1>
+    <p>
+      Search from the header for a task, setting, or error message. Press
+      <kbd>⌘ K</kbd> or <kbd>Ctrl K</kbd> from any page to begin.
+    </p>
+    <a href="#docs-search">Focus documentation search ↑</a>
+  </section>
+
+  <section class="section-index container" aria-labelledby="browse-title">
+    <div class="index-head">
+      <p class="eyebrow">Browse all answers</p>
+      <h2 id="browse-title">Start with the shape of your question.</h2>
+    </div>
+    <div class="sections">
+      {
+        docSections.map((section, sectionIndex) => {
+          const sectionDocs = docs.filter(
+            (doc) => doc.data.section === section.id,
+          );
+          return (
+            <article id={section.id}>
+              <div class="section-label">
+                <span>{String(sectionIndex + 1).padStart(2, "0")}</span>
+                <div>
+                  <h3>{section.title}</h3>
+                  <p>{section.description}</p>
+                </div>
+              </div>
+              <ol>
+                {sectionDocs.map((doc) => (
+                  <li>
+                    <a href={`/docs/${doc.id}/`} data-doc-link>
+                      <span>{doc.data.title}</span>
+                      <span aria-hidden="true">→</span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </article>
+          );
+        })
+      }
+    </div>
+  </section>
+
+  <aside class="support">
+    <div class="support-inner container">
+      <p class="eyebrow">Still stuck?</p>
+      <p>
+        Send the exact message you see and the page you were on. The Cairn
+        support team replies within one working day.
+      </p>
+      <a class="button" href="/contact/">Contact support</a>
+    </div>
+  </aside>
+</BaseLayout>
+
+<style>
+  .help-hero {
+    display: grid;
+    grid-template-columns: 0.55fr 1.45fr;
+    gap: var(--space-5) var(--space-7);
+    padding-block: clamp(4rem, 9vw, 8rem);
+  }
+  .help-hero h1 {
+    grid-column: 2;
+    margin: 0;
+    font: 540 clamp(3.6rem, 8vw, 7.5rem) / 0.92 var(--font-editorial);
+    letter-spacing: -0.055em;
+  }
+  .help-hero > p:not(.eyebrow),
+  .help-hero > a {
+    grid-column: 2;
+    max-width: 48ch;
+    margin-left: 18%;
+  }
+  .help-hero > p:not(.eyebrow) {
+    color: var(--muted);
+    font-size: var(--step-1);
+  }
+  .help-hero > a {
+    min-height: 2.75rem;
+    display: inline-flex;
+    align-items: center;
+    font-weight: 700;
+  }
+  kbd {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: var(--space-1) var(--space-2);
+    background: var(--surface);
+    font: 650 var(--step--1) var(--font-ui);
+  }
+  .section-index {
+    padding-block: var(--section);
+    border-top: 1px solid var(--border);
+  }
+  .index-head {
+    display: grid;
+    grid-template-columns: 0.55fr 1.45fr;
+    gap: var(--space-7);
+    margin-bottom: var(--space-8);
+  }
+  .index-head h2 {
+    max-width: 15ch;
+    margin: 0;
+    font: 520 var(--step-3) / 1.04 var(--font-editorial);
+    letter-spacing: -0.03em;
+  }
+  .sections {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-8) var(--space-7);
+  }
+  article {
+    scroll-margin-top: var(--space-7);
+  }
+  .section-label {
+    display: grid;
+    grid-template-columns: 2rem 1fr;
+    gap: var(--space-4);
+    padding-bottom: var(--space-5);
+  }
+  .section-label > span {
+    color: var(--accent);
+    font-weight: 760;
+  }
+  h3 {
+    margin: 0;
+    font: 560 var(--step-2) / 1.1 var(--font-editorial);
+  }
+  .section-label p {
+    max-width: 36ch;
+    margin: var(--space-2) 0 0;
+    color: var(--muted);
+  }
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li a {
+    min-height: 3.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-3);
+    border-top: 1px solid var(--border);
+    text-decoration: none;
+  }
+  li a:hover,
+  li a:focus-visible {
+    color: var(--accent-strong);
+  }
+  .support {
+    padding-block: var(--section);
+    background: var(--text);
+    color: var(--canvas);
+  }
+  .support-inner {
+    display: grid;
+    grid-template-columns: 0.5fr 1.2fr auto;
+    gap: var(--space-7);
+    align-items: end;
+  }
+  .support-inner > p:nth-child(2) {
+    max-width: 36ch;
+    margin: 0;
+    font: 450 var(--step-2) / 1.25 var(--font-editorial);
+  }
+  .support .button {
+    border-color: var(--canvas);
+    background: var(--canvas);
+    color: var(--text);
+  }
+  @media (max-width: 48rem) {
+    .help-hero,
+    .index-head,
+    .support-inner {
+      grid-template-columns: 1fr;
+    }
+    .help-hero h1,
+    .help-hero > p:not(.eyebrow),
+    .help-hero > a {
+      grid-column: auto;
+      margin-left: 0;
+    }
+    .sections {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

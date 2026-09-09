@@ -1,0 +1,18 @@
+appId: example.pocketdesk
+---
+- launchApp
+- tapOn: "Items tab"
+- assertVisible: "Release checklist"
+- tapOn: "Pinned item: Release checklist"
+- assertVisible: "Release checklist"
+- tapOn: "Edit item"
+- tapOn: "Title"
+- eraseText
+- inputText: "Release checklist reviewed"
+- tapOn: "Save item"
+- assertVisible: "Release checklist reviewed"
+- back
+- swipe:
+    start: "50%, 30%"
+    end: "50%, 75%"
+    duration: 500

@@ -1,0 +1,44 @@
+---
+import { siteConfig } from "../config/site";
+import { absoluteUrl } from "../lib/urls";
+interface Props {
+  title?: string;
+  description?: string;
+  canonical?: string;
+  image?: string;
+  type?: "website" | "article";
+  noindex?: boolean;
+}
+const {
+  title,
+  description = siteConfig.description,
+  canonical = absoluteUrl(Astro.url.pathname),
+  image = absoluteUrl(
+    `/og/${Astro.url.pathname === "/" ? "site" : Astro.url.pathname.replace(/^\/+|\/+$/g, "")}.png`,
+  ),
+  type = "website",
+  noindex = false,
+} = Astro.props;
+const fullTitle = title ? `${title} — ${siteConfig.name}` : siteConfig.name;
+---
+
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+<meta name="robots" content={noindex ? "noindex, nofollow" : "index, follow"} />
+<meta property="og:type" content={type} />
+<meta property="og:site_name" content={siteConfig.name} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={image} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={image} />
+<link
+  rel="alternate"
+  type="application/rss+xml"
+  title={siteConfig.name}
+  href={absoluteUrl("/rss.xml")}
+/>

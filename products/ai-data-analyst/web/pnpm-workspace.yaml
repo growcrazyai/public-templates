@@ -1,0 +1,5 @@
+allowBuilds:
+  esbuild: true
+  msw: true
+minimumReleaseAgeExclude:
+  - "@types/react-dom@19.2.6"

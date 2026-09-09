@@ -1,0 +1,65 @@
+---
+export const prerender = true;
+import { getArticles } from "../../content-source";
+import ArticleGrid from "../../components/content/ArticleGrid.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import MarketingLayout from "../../layouts/MarketingLayout.astro";
+const articles = await getArticles();
+---
+
+<MarketingLayout
+  title="Cairn release notes"
+  description="Six concrete notes on Cairn navigation, imports, exports, notifications, and shared views."
+>
+  <header class="section archive-head container">
+    <div>
+      <Breadcrumbs
+        items={[{ label: "Help", href: "/" }, { label: "Release notes" }]}
+      />
+      <p class="eyebrow">Release notes</p>
+      <h1 class="display">What changed, and how it behaves.</h1>
+    </div>
+    <p class="lede">
+      Six dated explanations of Cairn changes, with the operating details needed
+      to use each one safely.
+    </p>
+  </header>
+
+  <section class="section container" aria-labelledby="notes-title">
+    <div class="section-head">
+      <p class="eyebrow">2026 · {articles.length} notes</p>
+      <h2 class="section-title" id="notes-title">All release notes</h2>
+    </div>
+    <ArticleGrid articles={articles} />
+  </section>
+</MarketingLayout>
+
+<style>
+  .archive-head {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: var(--space-8);
+    align-items: end;
+  }
+  .archive-head .eyebrow {
+    margin-top: var(--space-8);
+  }
+  h1 {
+    max-width: 12ch;
+  }
+  .section-head {
+    display: grid;
+    grid-template-columns: 0.7fr 1.3fr;
+    gap: var(--space-5);
+    margin-bottom: var(--space-7);
+  }
+  .section-head h2 {
+    margin: 0;
+  }
+  @media (max-width: 46rem) {
+    .archive-head,
+    .section-head {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

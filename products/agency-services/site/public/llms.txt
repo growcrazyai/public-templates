@@ -1,0 +1,11 @@
+# Nearfield
+
+Nearfield is a Glasgow strategy and design studio for organisations at a point of change.
+
+Canonical home: https://nearfield.example/
+Services: https://nearfield.example/services/
+Selected work: https://nearfield.example/work/
+Insights: https://nearfield.example/articles/
+Syndication: https://nearfield.example/rss.xml
+
+Service pages explain fit, process, and deliverables. Case studies state the outcome and Nearfield's role. Insights open with an In brief summary and use question-shaped headings.

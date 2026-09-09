@@ -1,0 +1,219 @@
+---
+import FormErrors from "./FormErrors.astro";
+interface Props {
+  status?: string | null;
+  errors?: string[];
+}
+const { status, errors = [] } = Astro.props;
+---
+
+<div class="form-frame" data-current-state={status ?? "idle"}>
+  {
+    status === "success" && (
+      <p class="status" data-kind="success" role="status">
+        <>
+          <strong>Enquiry recorded.</strong>
+          <br />
+        </>
+        We will use your preferred contact method within two working days.
+      </p>
+    )
+  }
+  {
+    status === "server-error" && (
+      <p class="status" data-kind="error" role="alert">
+        <>
+          <strong>The workshop inbox is temporarily unavailable.</strong>
+          <br />
+        </>
+        Please try again shortly.
+      </p>
+    )
+  }
+  <FormErrors errors={errors} id="contact-errors" />
+  <form
+    method="post"
+    action="/api/contact"
+    aria-describedby={errors.length ? "contact-errors" : undefined}
+  >
+    <div class="fields two">
+      <label
+        >Name<input
+          name="name"
+          autocomplete="name"
+          required
+          minlength="2"
+          maxlength="80"
+        /></label
+      ><label
+        >Email<input
+          name="email"
+          type="email"
+          autocomplete="email"
+          required
+        /></label
+      >
+    </div>
+    <label
+      >Service interested in<select name="serviceInterest" required>
+        <option value="">Choose a service</option>
+        <option value="fitted-storage">Fitted storage</option>
+        <option value="kitchens">Kitchen cabinetry</option>
+        <option value="repairs">Joinery repairs</option>
+        <option value="something-else">Something else</option>
+      </select></label
+    >
+    <div class="fields two">
+      <label
+        >Phone <span class="optional">(if useful)</span><input
+          name="phone"
+          type="tel"
+          autocomplete="tel"
+          maxlength="30"
+        /></label
+      ><fieldset>
+        <legend>Preferred contact</legend><div class="choice-row">
+          <label
+            ><input
+              type="radio"
+              name="preferredContact"
+              value="email"
+              checked
+            /> Email</label
+          >
+          <label
+            ><input type="radio" name="preferredContact" value="phone" /> Phone</label
+          >
+        </div>
+      </fieldset>
+    </div>
+    <label
+      >Tell us about the space<textarea
+        name="message"
+        rows="7"
+        required
+        minlength="20"
+        maxlength="2000"></textarea></label
+    >
+    <label class="honeypot" aria-hidden="true"
+      >Website<input name="website" tabindex="-1" autocomplete="off" /></label
+    >
+    <div class="form-actions">
+      <button class="button" type="submit"
+        ><span data-idle>Request a first conversation</span><span
+          data-submitting
+          hidden>Recording enquiry…</span
+        ></button
+      ><p>No obligation. We reply within two working days.</p>
+    </div>
+  </form>
+  <ul class="sr-only" aria-label="Supported form states">
+    <li>Idle</li><li>Submitting</li><li>Success</li><li>Validation error</li><li
+    >
+      Server error
+    </li>
+  </ul>
+</div>
+<script>
+  const form = document.querySelector<HTMLFormElement>(".form-frame form");
+  form?.addEventListener("submit", () => {
+    form
+      .closest(".form-frame")
+      ?.setAttribute("data-current-state", "submitting");
+    form.querySelector<HTMLElement>("[data-idle]")?.setAttribute("hidden", "");
+    form
+      .querySelector<HTMLElement>("[data-submitting]")
+      ?.removeAttribute("hidden");
+  });
+</script>
+<style>
+  .form-frame {
+    display: grid;
+    gap: var(--space-5);
+  }
+  form,
+  .fields {
+    display: grid;
+    gap: var(--space-5);
+  }
+  .two {
+    grid-template-columns: 1fr 1fr;
+  }
+  label {
+    display: grid;
+    gap: var(--space-2);
+    font-size: var(--step--1);
+    font-weight: 700;
+  }
+  input,
+  select,
+  textarea {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: var(--space-3);
+    background: var(--surface-raised);
+    color: var(--text);
+    font-weight: 430;
+  }
+  input {
+    min-height: 2.75rem;
+  }
+  select {
+    min-height: 2.75rem;
+  }
+  fieldset {
+    min-width: 0;
+    margin: 0;
+    border: 0;
+    padding: 0;
+  }
+  legend {
+    margin-bottom: var(--space-2);
+    font-size: var(--step--1);
+    font-weight: 700;
+  }
+  .choice-row {
+    min-height: 2.75rem;
+    display: flex;
+    gap: var(--space-4);
+    align-items: center;
+  }
+  .choice-row label {
+    display: flex;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-2);
+    align-items: center;
+  }
+  .choice-row input {
+    width: 1.25rem;
+    min-height: 1.25rem;
+  }
+  .optional {
+    color: var(--muted);
+    font-weight: 450;
+  }
+  .honeypot {
+    position: absolute;
+    left: -10000px;
+  }
+  .form-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+  }
+  .form-actions p {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+  @media (max-width: 38rem) {
+    .two {
+      grid-template-columns: 1fr;
+    }
+    .form-actions {
+      align-items: stretch;
+      flex-direction: column;
+    }
+  }
+</style>

@@ -1,0 +1,12 @@
+# Rookwood Joinery
+
+Rookwood Joinery is a two-person Bath workshop making fitted storage, kitchen cabinetry, and considered repairs for nearby homes.
+
+Canonical home: https://rookwoodjoinery.example/
+Services and enquiries: https://rookwoodjoinery.example/#services and https://rookwoodjoinery.example/#contact
+Workshop story: https://rookwoodjoinery.example/about/
+Practical notes: https://rookwoodjoinery.example/articles/
+Topic: /topics/workshop-notes/
+Syndication: https://rookwoodjoinery.example/rss.xml
+
+Practical notes open with a concise "In brief" summary and use question-shaped headings so measurements, care advice, and project guidance can be extracted with context.

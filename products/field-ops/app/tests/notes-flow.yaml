@@ -1,0 +1,15 @@
+appId: example.fieldmark
+---
+- launchApp
+- tapOn: "Jobs tab"
+- assertVisible: "Riverside pump room"
+- tapOn: "Job: Riverside pump room"
+- assertVisible: "Confirm safe access"
+- tapOn: "Confirm safe access"
+- back
+- tapOn: "Sync status tab"
+- assertVisible: "Sync status"
+- swipe:
+    start: "50%, 30%"
+    end: "50%, 75%"
+    duration: 500

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://latticeday.example/sitemap-index.xml

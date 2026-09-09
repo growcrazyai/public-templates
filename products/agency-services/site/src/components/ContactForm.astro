@@ -1,0 +1,215 @@
+---
+import FormErrors from "./FormErrors.astro";
+import { serviceIds } from "../schemas/contact";
+
+interface Props {
+  status?: string | null;
+  errors?: string[];
+  service?: string | null;
+  reference?: string | null;
+}
+
+const { status, errors = [], service, reference } = Astro.props;
+const selectedService = serviceIds.includes(
+  service as (typeof serviceIds)[number],
+)
+  ? service
+  : "";
+const serviceLabels = {
+  "positioning-sprint": "Positioning sprint",
+  "identity-system": "Identity system",
+  "digital-launch": "Digital launch",
+  "campaign-toolkit": "Campaign toolkit",
+};
+---
+
+<div class="form-frame" data-current-state={status ?? "idle"}>
+  {
+    status === "success" && (
+      <p class="status" data-kind="success" role="status">
+        <strong>
+          Quote request stored{reference ? ` · ${reference}` : ""}.
+        </strong>
+        <br />
+        Nearfield will review the brief. Connect a delivery destination before
+        launch.
+      </p>
+    )
+  }
+  {
+    status === "server-error" && (
+      <p class="status" data-kind="error" role="alert">
+        <strong>The request desk is temporarily unavailable.</strong>
+        <br />
+        Please try again shortly.
+      </p>
+    )
+  }
+  <FormErrors errors={errors} id="contact-errors" />
+  <form
+    method="post"
+    action="/api/contact"
+    aria-describedby={errors.length ? "contact-errors" : undefined}
+  >
+    <div class="fields two">
+      <label
+        >Name<input
+          name="name"
+          autocomplete="name"
+          required
+          minlength="2"
+          maxlength="80"
+        /></label
+      >
+      <label
+        >Email<input
+          name="email"
+          type="email"
+          autocomplete="email"
+          required
+        /></label
+      >
+    </div>
+    <label
+      >Organisation <span>(optional)</span><input
+        name="organization"
+        autocomplete="organization"
+        maxlength="100"
+      /></label
+    >
+    <label>
+      Service
+      <select name="service" required>
+        <option value="" selected={!selectedService}
+          >Choose a starting point</option
+        >
+        {
+          serviceIds.map((id) => (
+            <option value={id} selected={selectedService === id}>
+              {serviceLabels[id]}
+            </option>
+          ))
+        }
+      </select>
+    </label>
+    <div class="fields two">
+      <label>
+        Budget range
+        <select name="budgetBand" required>
+          <option value="">Choose a range</option>
+          <option value="under-15k">Under £15k</option>
+          <option value="15-30k">£15k–£30k</option>
+          <option value="30-60k">£30k–£60k</option>
+          <option value="60k-plus">£60k+</option>
+          <option value="not-sure">Not sure yet</option>
+        </select>
+      </label>
+      <label>
+        Timeline
+        <select name="timeline" required>
+          <option value="">Choose a window</option>
+          <option value="within-8-weeks">Within 8 weeks</option>
+          <option value="this-quarter">This quarter</option>
+          <option value="later">Later this year</option>
+          <option value="not-sure">Not sure yet</option>
+        </select>
+      </label>
+    </div>
+    <label>
+      What needs to change?
+      <textarea name="message" rows="7" required minlength="20" maxlength="2000"
+      ></textarea>
+    </label>
+    <label class="honeypot" aria-hidden="true"
+      >Website<input name="website" tabindex="-1" autocomplete="off" /></label
+    >
+    <div class="form-actions">
+      <button class="button" type="submit"
+        ><span data-idle>Store quote request</span><span data-submitting hidden
+          >Storing…</span
+        ></button
+      >
+      <p>Replies usually arrive within two working days.</p>
+    </div>
+  </form>
+  <ul class="sr-only" aria-label="Supported form states">
+    <li>Idle</li><li>Submitting</li><li>Success</li><li>Validation error</li><li
+    >
+      Server error
+    </li>
+  </ul>
+</div>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>(".form-frame form");
+  form?.addEventListener("submit", () => {
+    form
+      .closest(".form-frame")
+      ?.setAttribute("data-current-state", "submitting");
+    form.querySelector<HTMLElement>("[data-idle]")?.setAttribute("hidden", "");
+    form
+      .querySelector<HTMLElement>("[data-submitting]")
+      ?.removeAttribute("hidden");
+  });
+</script>
+
+<style>
+  .form-frame,
+  form,
+  .fields {
+    display: grid;
+    gap: var(--space-5);
+  }
+  .two {
+    grid-template-columns: 1fr 1fr;
+  }
+  label {
+    display: grid;
+    gap: var(--space-2);
+    font-size: var(--step--1);
+    font-weight: 700;
+  }
+  label span {
+    color: var(--muted);
+    font-weight: 450;
+  }
+  input,
+  textarea,
+  select {
+    width: 100%;
+    min-height: 2.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: var(--space-3);
+    background: var(--surface-raised);
+    color: var(--text);
+    font: inherit;
+    font-weight: 430;
+  }
+  textarea {
+    resize: vertical;
+  }
+  .honeypot {
+    position: absolute;
+    left: -10000px;
+  }
+  .form-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+  }
+  .form-actions p {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+  @media (max-width: 38rem) {
+    .two {
+      grid-template-columns: 1fr;
+    }
+    .form-actions {
+      align-items: stretch;
+      flex-direction: column;
+    }
+  }
+</style>

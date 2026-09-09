@@ -1,0 +1,3114 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Online store API",
+    "version": "1.0.0",
+    "description": "Versionless catalog, cart, atomic order payment, and operational health interface."
+  },
+  "components": {
+    "schemas": {
+      "Note": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 24,
+            "maxLength": 24
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "pinned": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "body",
+          "pinned",
+          "createdAt",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "PageInfo": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "hasNext": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "page",
+          "pageSize",
+          "total",
+          "hasNext"
+        ],
+        "additionalProperties": false
+      },
+      "NoteEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Note"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "NoteCollectionEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Note"
+            }
+          },
+          "pageInfo": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
+        },
+        "required": [
+          "data",
+          "pageInfo"
+        ],
+        "additionalProperties": false
+      },
+      "Product": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 24,
+            "maxLength": 24
+          },
+          "slug": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 800
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "desk",
+              "carry",
+              "home",
+              "paper"
+            ]
+          },
+          "imagePath": {
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "variants": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 24,
+                  "maxLength": 24
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "sku": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 40
+                },
+                "priceCents": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0
+                },
+                "stock": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "sku",
+                "priceCents",
+                "stock"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "description",
+          "category",
+          "imagePath",
+          "active",
+          "variants",
+          "createdAt",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "Cart": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 80
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "productId": {
+                  "type": "string",
+                  "minLength": 24,
+                  "maxLength": 24
+                },
+                "productSlug": {
+                  "type": "string"
+                },
+                "productName": {
+                  "type": "string"
+                },
+                "variantId": {
+                  "type": "string",
+                  "minLength": 24,
+                  "maxLength": 24
+                },
+                "variantName": {
+                  "type": "string"
+                },
+                "imagePath": {
+                  "type": "string"
+                },
+                "priceCents": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0
+                },
+                "quantity": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0
+                },
+                "availableStock": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "productId",
+                "productSlug",
+                "productName",
+                "variantId",
+                "variantName",
+                "imagePath",
+                "priceCents",
+                "quantity",
+                "availableStock"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "subtotalCents": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "items",
+          "subtotalCents",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "Order": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 24,
+            "maxLength": 24
+          },
+          "number": {
+            "type": "string"
+          },
+          "customerId": {
+            "type": "string",
+            "minLength": 24,
+            "maxLength": 24
+          },
+          "customerName": {
+            "type": "string"
+          },
+          "customerEmail": {
+            "type": "string",
+            "format": "email"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "paid",
+              "fulfilled",
+              "refunded"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "productId": {
+                  "type": "string",
+                  "minLength": 24,
+                  "maxLength": 24
+                },
+                "productSlug": {
+                  "type": "string"
+                },
+                "productName": {
+                  "type": "string"
+                },
+                "variantId": {
+                  "type": "string",
+                  "minLength": 24,
+                  "maxLength": 24
+                },
+                "variantName": {
+                  "type": "string"
+                },
+                "imagePath": {
+                  "type": "string"
+                },
+                "unitPriceCents": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0
+                },
+                "quantity": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0
+                }
+              },
+              "required": [
+                "productId",
+                "productSlug",
+                "productName",
+                "variantId",
+                "variantName",
+                "imagePath",
+                "unitPriceCents",
+                "quantity"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          },
+          "subtotalCents": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "paymentSessionId": {
+            "type": "string"
+          },
+          "lastPaymentAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "customerId",
+          "customerName",
+          "customerEmail",
+          "status",
+          "items",
+          "subtotalCents",
+          "paymentSessionId",
+          "createdAt",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "Customer": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 24,
+            "maxLength": 24
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "orderCount": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "email",
+          "orderCount"
+        ],
+        "additionalProperties": false
+      },
+      "CheckoutSession": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "orderId": {
+            "type": "string",
+            "minLength": 24,
+            "maxLength": 24
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "fake"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending"
+            ]
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "orderId",
+          "provider",
+          "state",
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "ProductEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Product"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "ProductCollectionEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Product"
+            }
+          },
+          "pageInfo": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
+        },
+        "required": [
+          "data",
+          "pageInfo"
+        ],
+        "additionalProperties": false
+      },
+      "CartEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Cart"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "OrderEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Order"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "OrderCollectionEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Order"
+            }
+          },
+          "pageInfo": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
+        },
+        "required": [
+          "data",
+          "pageInfo"
+        ],
+        "additionalProperties": false
+      },
+      "CustomerCollectionEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Customer"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "CheckoutEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "order": {
+                "$ref": "#/components/schemas/Order"
+              },
+              "session": {
+                "$ref": "#/components/schemas/CheckoutSession"
+              }
+            },
+            "required": [
+              "order",
+              "session"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "PaymentDispositionEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "disposition": {
+                "type": "string",
+                "enum": [
+                  "applied",
+                  "duplicate",
+                  "out_of_order"
+                ]
+              }
+            },
+            "required": [
+              "disposition"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "ErrorEnvelope": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "fields": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "requestId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "requestId"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "parameters": {}
+  },
+  "paths": {
+    "/api/notes": {
+      "get": {
+        "summary": "List notes",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "default": ""
+            },
+            "required": false,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "updated-desc",
+                "updated-asc",
+                "title-asc",
+                "title-desc"
+              ],
+              "default": "updated-desc"
+            },
+            "required": false,
+            "name": "sort",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of notes.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": [
+                    {
+                      "id": "65a000000000000000000001",
+                      "title": "Release checklist",
+                      "body": "Confirm the migration, publish the release notes, and watch readiness after deploy.",
+                      "pinned": true,
+                      "createdAt": "2026-08-31T09:00:00.000Z",
+                      "updatedAt": "2026-09-03T08:45:00.000Z"
+                    }
+                  ],
+                  "pageInfo": {
+                    "page": 1,
+                    "pageSize": 10,
+                    "total": 18,
+                    "hasNext": true
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/NoteCollectionEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The query is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a note",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "body": {
+                    "type": "string",
+                    "maxLength": 10000,
+                    "default": ""
+                  },
+                  "pinned": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "required": [
+                  "title"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The created note.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "id": "65a000000000000000000001",
+                    "title": "Release checklist",
+                    "body": "Confirm the migration, publish the release notes, and watch readiness after deploy.",
+                    "pinned": true,
+                    "createdAt": "2026-08-31T09:00:00.000Z",
+                    "updatedAt": "2026-09-03T08:45:00.000Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/NoteEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notes/{id}": {
+      "get": {
+        "summary": "Get a note",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{24}$"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The requested note.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "id": "65a000000000000000000001",
+                    "title": "Release checklist",
+                    "body": "Confirm the migration, publish the release notes, and watch readiness after deploy.",
+                    "pinned": true,
+                    "createdAt": "2026-08-31T09:00:00.000Z",
+                    "updatedAt": "2026-09-03T08:45:00.000Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/NoteEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The note identifier is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The note does not exist.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "NOTE_NOT_FOUND",
+                    "message": "Note not found.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "summary": "Update a note",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{24}$"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "body": {
+                    "type": "string",
+                    "maxLength": 10000,
+                    "default": ""
+                  },
+                  "pinned": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "updatedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "updatedAt"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated note.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "id": "65a000000000000000000001",
+                    "title": "Release checklist",
+                    "body": "Confirm the migration, publish the release notes, and watch readiness after deploy.",
+                    "pinned": true,
+                    "createdAt": "2026-08-31T09:00:00.000Z",
+                    "updatedAt": "2026-09-03T08:45:00.000Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/NoteEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The note does not exist.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "NOTE_NOT_FOUND",
+                    "message": "Note not found.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The update token is stale.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "NOTE_CONFLICT",
+                    "message": "This note changed after you opened it. Review the latest version and try again.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete a note",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{24}$"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The note was deleted."
+          },
+          "400": {
+            "description": "The note identifier is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The note does not exist.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "NOTE_NOT_FOUND",
+                    "message": "Note not found.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/products": {
+      "get": {
+        "summary": "Browse products",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "default": ""
+            },
+            "required": false,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "desk",
+                "carry",
+                "home",
+                "paper"
+              ]
+            },
+            "required": false,
+            "name": "category",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "name-asc",
+                "price-asc",
+                "price-desc",
+                "updated-desc"
+              ],
+              "default": "name-asc"
+            },
+            "required": false,
+            "name": "sort",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of products.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": [
+                    {
+                      "id": "71a000000000000000000001",
+                      "slug": "arc-desk-lamp",
+                      "name": "Arc desk lamp",
+                      "description": "A compact steel lamp with a broad, warm pool of light for late desk sessions.",
+                      "category": "desk",
+                      "imagePath": "/products/lighting.svg",
+                      "active": true,
+                      "variants": [
+                        {
+                          "id": "71b000000000000000000001",
+                          "name": "Natural",
+                          "sku": "OS-01-NA",
+                          "priceCents": 1800,
+                          "stock": 7
+                        }
+                      ],
+                      "createdAt": "2026-08-12T09:00:00.000Z",
+                      "updatedAt": "2026-09-01T09:00:00.000Z"
+                    }
+                  ],
+                  "pageInfo": {
+                    "page": 1,
+                    "pageSize": 12,
+                    "total": 12,
+                    "hasNext": false
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ProductCollectionEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The query is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/products/id/{id}": {
+      "get": {
+        "summary": "Get a product by operator identifier",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{24}$"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The requested product.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "id": "71a000000000000000000001",
+                    "slug": "arc-desk-lamp",
+                    "name": "Arc desk lamp",
+                    "description": "A compact steel lamp with a broad, warm pool of light for late desk sessions.",
+                    "category": "desk",
+                    "imagePath": "/products/lighting.svg",
+                    "active": true,
+                    "variants": [
+                      {
+                        "id": "71b000000000000000000001",
+                        "name": "Natural",
+                        "sku": "OS-01-NA",
+                        "priceCents": 1800,
+                        "stock": 7
+                      }
+                    ],
+                    "createdAt": "2026-08-12T09:00:00.000Z",
+                    "updatedAt": "2026-09-01T09:00:00.000Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ProductEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The identifier is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The product does not exist.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "PRODUCT_NOT_FOUND",
+                    "message": "Product not found.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/products/{slug}": {
+      "get": {
+        "summary": "Get a storefront product",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$"
+            },
+            "required": true,
+            "name": "slug",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The requested product.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "id": "71a000000000000000000001",
+                    "slug": "arc-desk-lamp",
+                    "name": "Arc desk lamp",
+                    "description": "A compact steel lamp with a broad, warm pool of light for late desk sessions.",
+                    "category": "desk",
+                    "imagePath": "/products/lighting.svg",
+                    "active": true,
+                    "variants": [
+                      {
+                        "id": "71b000000000000000000001",
+                        "name": "Natural",
+                        "sku": "OS-01-NA",
+                        "priceCents": 1800,
+                        "stock": 7
+                      }
+                    ],
+                    "createdAt": "2026-08-12T09:00:00.000Z",
+                    "updatedAt": "2026-09-01T09:00:00.000Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ProductEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The slug is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The product does not exist.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "PRODUCT_NOT_FOUND",
+                    "message": "Product not found.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/products/{id}": {
+      "patch": {
+        "summary": "Update a catalog product",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{24}$"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 120
+                  },
+                  "description": {
+                    "type": "string",
+                    "minLength": 20,
+                    "maxLength": 800
+                  },
+                  "category": {
+                    "type": "string",
+                    "enum": [
+                      "desk",
+                      "carry",
+                      "home",
+                      "paper"
+                    ]
+                  },
+                  "imagePath": {
+                    "type": "string"
+                  },
+                  "active": {
+                    "type": "boolean"
+                  },
+                  "variants": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 24,
+                          "maxLength": 24
+                        },
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
+                        "sku": {
+                          "type": "string",
+                          "minLength": 3,
+                          "maxLength": 40
+                        },
+                        "priceCents": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0
+                        },
+                        "stock": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "sku",
+                        "priceCents",
+                        "stock"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 1
+                  },
+                  "updatedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "name",
+                  "description",
+                  "category",
+                  "imagePath",
+                  "active",
+                  "variants",
+                  "updatedAt"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated product.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "id": "71a000000000000000000001",
+                    "slug": "arc-desk-lamp",
+                    "name": "Arc desk lamp",
+                    "description": "A compact steel lamp with a broad, warm pool of light for late desk sessions.",
+                    "category": "desk",
+                    "imagePath": "/products/lighting.svg",
+                    "active": true,
+                    "variants": [
+                      {
+                        "id": "71b000000000000000000001",
+                        "name": "Natural",
+                        "sku": "OS-01-NA",
+                        "priceCents": 1800,
+                        "stock": 7
+                      }
+                    ],
+                    "createdAt": "2026-08-12T09:00:00.000Z",
+                    "updatedAt": "2026-09-01T09:00:00.000Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ProductEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The product input is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The product does not exist.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "PRODUCT_NOT_FOUND",
+                    "message": "Product not found.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The product update token is stale.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "PRODUCT_CONFLICT",
+                    "message": "This product changed after you opened it. Load the current product and try again.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cart/{id}": {
+      "get": {
+        "summary": "Get a cart",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9_-]+$"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The current cart.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "id": "cart_demo",
+                    "items": [
+                      {
+                        "productId": "71a000000000000000000001",
+                        "productSlug": "arc-desk-lamp",
+                        "productName": "Arc desk lamp",
+                        "variantId": "71b000000000000000000001",
+                        "variantName": "Natural",
+                        "imagePath": "/products/lighting.svg",
+                        "priceCents": 1800,
+                        "quantity": 1,
+                        "availableStock": 7
+                      }
+                    ],
+                    "subtotalCents": 1800,
+                    "updatedAt": "2026-09-03T17:00:00.000Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/CartEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The cart identifier is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The cart does not exist.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CART_NOT_FOUND",
+                    "message": "Cart not found.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cart/{id}/items": {
+      "post": {
+        "summary": "Add a product variant to a cart",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9_-]+$"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "productId": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{24}$"
+                  },
+                  "variantId": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{24}$"
+                  },
+                  "quantity": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 20
+                  }
+                },
+                "required": [
+                  "productId",
+                  "variantId",
+                  "quantity"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated cart.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "id": "cart_demo",
+                    "items": [
+                      {
+                        "productId": "71a000000000000000000001",
+                        "productSlug": "arc-desk-lamp",
+                        "productName": "Arc desk lamp",
+                        "variantId": "71b000000000000000000001",
+                        "variantName": "Natural",
+                        "imagePath": "/products/lighting.svg",
+                        "priceCents": 1800,
+                        "quantity": 1,
+                        "availableStock": 7
+                      }
+                    ],
+                    "subtotalCents": 1800,
+                    "updatedAt": "2026-09-03T17:00:00.000Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/CartEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The cart item is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The variant does not exist.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VARIANT_NOT_FOUND",
+                    "message": "Product variant not found.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The requested stock is unavailable.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "STOCK_CONFLICT",
+                    "message": "Only 1 unit is available.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cart/{id}/items/{variantId}": {
+      "patch": {
+        "summary": "Change a cart quantity",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9_-]+$"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{24}$"
+            },
+            "required": true,
+            "name": "variantId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "quantity": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 20
+                  }
+                },
+                "required": [
+                  "quantity"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated cart.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "id": "cart_demo",
+                    "items": [
+                      {
+                        "productId": "71a000000000000000000001",
+                        "productSlug": "arc-desk-lamp",
+                        "productName": "Arc desk lamp",
+                        "variantId": "71b000000000000000000001",
+                        "variantName": "Natural",
+                        "imagePath": "/products/lighting.svg",
+                        "priceCents": 1800,
+                        "quantity": 1,
+                        "availableStock": 7
+                      }
+                    ],
+                    "subtotalCents": 1800,
+                    "updatedAt": "2026-09-03T17:00:00.000Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/CartEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The quantity is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The cart item does not exist.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CART_ITEM_NOT_FOUND",
+                    "message": "Cart item not found.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The requested stock is unavailable.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "STOCK_CONFLICT",
+                    "message": "Only 1 unit is available.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Remove a cart item",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9_-]+$"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{24}$"
+            },
+            "required": true,
+            "name": "variantId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The updated cart.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "id": "cart_demo",
+                    "items": [],
+                    "subtotalCents": 0,
+                    "updatedAt": "2026-09-03T17:00:00.000Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/CartEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The item identifier is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The cart does not exist.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CART_NOT_FOUND",
+                    "message": "Cart not found.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/customers": {
+      "get": {
+        "summary": "List store customers",
+        "responses": {
+          "200": {
+            "description": "Seeded customers.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": [
+                    {
+                      "id": "71c000000000000000000001",
+                      "name": "Mira Patel",
+                      "email": "mira@example.test",
+                      "orderCount": 4
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerCollectionEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/orders": {
+      "get": {
+        "summary": "List orders",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "default": ""
+            },
+            "required": false,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "paid",
+                "fulfilled",
+                "refunded"
+              ]
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "created-desc",
+                "created-asc",
+                "total-desc"
+              ],
+              "default": "created-desc"
+            },
+            "required": false,
+            "name": "sort",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of orders.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": [
+                    {
+                      "id": "71d000000000000000000001",
+                      "number": "OS-2026-0001",
+                      "customerId": "71c000000000000000000001",
+                      "customerName": "Mira Patel",
+                      "customerEmail": "mira@example.test",
+                      "status": "paid",
+                      "items": [
+                        {
+                          "productId": "71a000000000000000000001",
+                          "productSlug": "arc-desk-lamp",
+                          "productName": "Arc desk lamp",
+                          "variantId": "71b000000000000000000001",
+                          "variantName": "Natural",
+                          "imagePath": "/products/lighting.svg",
+                          "unitPriceCents": 1800,
+                          "quantity": 1
+                        }
+                      ],
+                      "subtotalCents": 1800,
+                      "paymentSessionId": "cs_fake_0001",
+                      "lastPaymentAt": "2026-09-03T17:10:00.000Z",
+                      "createdAt": "2026-09-03T17:00:00.000Z",
+                      "updatedAt": "2026-09-03T17:10:00.000Z"
+                    }
+                  ],
+                  "pageInfo": {
+                    "page": 1,
+                    "pageSize": 10,
+                    "total": 8,
+                    "hasNext": false
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/OrderCollectionEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The query is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/orders/checkout": {
+      "post": {
+        "summary": "Create a fake-provider checkout session",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "cartId": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9_-]+$"
+                  },
+                  "customerName": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 100
+                  },
+                  "customerEmail": {
+                    "type": "string",
+                    "format": "email"
+                  }
+                },
+                "required": [
+                  "cartId",
+                  "customerName",
+                  "customerEmail"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The pending order and checkout session.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "order": {
+                      "id": "71d000000000000000000001",
+                      "number": "OS-2026-0001",
+                      "customerId": "71c000000000000000000001",
+                      "customerName": "Mira Patel",
+                      "customerEmail": "mira@example.test",
+                      "status": "pending",
+                      "items": [
+                        {
+                          "productId": "71a000000000000000000001",
+                          "productSlug": "arc-desk-lamp",
+                          "productName": "Arc desk lamp",
+                          "variantId": "71b000000000000000000001",
+                          "variantName": "Natural",
+                          "imagePath": "/products/lighting.svg",
+                          "unitPriceCents": 1800,
+                          "quantity": 1
+                        }
+                      ],
+                      "subtotalCents": 1800,
+                      "paymentSessionId": "cs_fake_0001",
+                      "createdAt": "2026-09-03T17:00:00.000Z",
+                      "updatedAt": "2026-09-03T17:10:00.000Z"
+                    },
+                    "session": {
+                      "id": "cs_fake_0001",
+                      "orderId": "71d000000000000000000001",
+                      "provider": "fake",
+                      "state": "pending",
+                      "url": "/checkout/success?order=71d000000000000000000001"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The checkout details are invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The cart does not exist.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "CART_NOT_FOUND",
+                    "message": "Cart not found.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The cart or stock conflicts.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "STOCK_CONFLICT",
+                    "message": "A cart item is no longer available.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/orders/webhook": {
+      "post": {
+        "summary": "Apply a signed fake-provider payment event",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "eventId": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 100
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "payment.succeeded",
+                      "payment.refunded"
+                    ]
+                  },
+                  "orderId": {
+                    "type": "string",
+                    "minLength": 24,
+                    "maxLength": 24
+                  }
+                },
+                "required": [
+                  "eventId",
+                  "createdAt",
+                  "type",
+                  "orderId"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The event disposition.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "disposition": "applied"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentDispositionEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The event is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The signature is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "WEBHOOK_SIGNATURE_INVALID",
+                    "message": "The webhook signature is invalid.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The order does not exist.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "ORDER_NOT_FOUND",
+                    "message": "Order not found.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Stock cannot be committed atomically.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "STOCK_CONFLICT",
+                    "message": "A product sold out before payment completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/orders/{id}": {
+      "get": {
+        "summary": "Get an order",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{24}$"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The requested order.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "id": "71d000000000000000000001",
+                    "number": "OS-2026-0001",
+                    "customerId": "71c000000000000000000001",
+                    "customerName": "Mira Patel",
+                    "customerEmail": "mira@example.test",
+                    "status": "paid",
+                    "items": [
+                      {
+                        "productId": "71a000000000000000000001",
+                        "productSlug": "arc-desk-lamp",
+                        "productName": "Arc desk lamp",
+                        "variantId": "71b000000000000000000001",
+                        "variantName": "Natural",
+                        "imagePath": "/products/lighting.svg",
+                        "unitPriceCents": 1800,
+                        "quantity": 1
+                      }
+                    ],
+                    "subtotalCents": 1800,
+                    "paymentSessionId": "cs_fake_0001",
+                    "lastPaymentAt": "2026-09-03T17:10:00.000Z",
+                    "createdAt": "2026-09-03T17:00:00.000Z",
+                    "updatedAt": "2026-09-03T17:10:00.000Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/OrderEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The identifier is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The order does not exist.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "ORDER_NOT_FOUND",
+                    "message": "Order not found.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/orders/{id}/status": {
+      "patch": {
+        "summary": "Fulfill or refund an order",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{24}$"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "fulfilled",
+                      "refunded"
+                    ]
+                  },
+                  "updatedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "status",
+                  "updatedAt"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated order.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "id": "71d000000000000000000001",
+                    "number": "OS-2026-0001",
+                    "customerId": "71c000000000000000000001",
+                    "customerName": "Mira Patel",
+                    "customerEmail": "mira@example.test",
+                    "status": "fulfilled",
+                    "items": [
+                      {
+                        "productId": "71a000000000000000000001",
+                        "productSlug": "arc-desk-lamp",
+                        "productName": "Arc desk lamp",
+                        "variantId": "71b000000000000000000001",
+                        "variantName": "Natural",
+                        "imagePath": "/products/lighting.svg",
+                        "unitPriceCents": 1800,
+                        "quantity": 1
+                      }
+                    ],
+                    "subtotalCents": 1800,
+                    "paymentSessionId": "cs_fake_0001",
+                    "lastPaymentAt": "2026-09-03T17:10:00.000Z",
+                    "createdAt": "2026-09-03T17:00:00.000Z",
+                    "updatedAt": "2026-09-03T17:10:00.000Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/OrderEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The status input is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The order does not exist.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "ORDER_NOT_FOUND",
+                    "message": "Order not found.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The status or update token conflicts.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "ORDER_CONFLICT",
+                    "message": "This order changed after you opened it. Load the current order and try again.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/orders/fake-complete/{id}": {
+      "post": {
+        "summary": "Complete the local fake-provider redirect",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{24}$"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The paid order.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "id": "71d000000000000000000001",
+                    "number": "OS-2026-0001",
+                    "customerId": "71c000000000000000000001",
+                    "customerName": "Mira Patel",
+                    "customerEmail": "mira@example.test",
+                    "status": "paid",
+                    "items": [
+                      {
+                        "productId": "71a000000000000000000001",
+                        "productSlug": "arc-desk-lamp",
+                        "productName": "Arc desk lamp",
+                        "variantId": "71b000000000000000000001",
+                        "variantName": "Natural",
+                        "imagePath": "/products/lighting.svg",
+                        "unitPriceCents": 1800,
+                        "quantity": 1
+                      }
+                    ],
+                    "subtotalCents": 1800,
+                    "paymentSessionId": "cs_fake_0001",
+                    "lastPaymentAt": "2026-09-03T17:10:00.000Z",
+                    "createdAt": "2026-09-03T17:00:00.000Z",
+                    "updatedAt": "2026-09-03T17:10:00.000Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/OrderEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The identifier is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The order does not exist.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "ORDER_NOT_FOUND",
+                    "message": "Order not found.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Stock cannot be committed atomically.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "STOCK_CONFLICT",
+                    "message": "A product sold out before payment completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "webhooks": {}
+}

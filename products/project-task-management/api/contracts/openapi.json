@@ -1,0 +1,2145 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Daymark projects API",
+    "version": "1.0.0",
+    "description": "Versionless projects, tasks, assignees, and comments interface."
+  },
+  "components": {
+    "schemas": {
+      "Note": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 24,
+            "maxLength": 24
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "pinned": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "body",
+          "pinned",
+          "createdAt",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "Project": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string"
+          },
+          "taskCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "doneCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "color",
+          "taskCount",
+          "doneCount",
+          "createdAt"
+        ],
+        "additionalProperties": false
+      },
+      "Person": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "initials": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "email",
+          "initials",
+          "color"
+        ],
+        "additionalProperties": false
+      },
+      "Task": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "todo",
+              "in-progress",
+              "blocked",
+              "done"
+            ]
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high",
+              "urgent"
+            ]
+          },
+          "assigneeId": {
+            "type": "string"
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "projectId",
+          "title",
+          "description",
+          "status",
+          "priority",
+          "assigneeId",
+          "dueDate",
+          "createdAt",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "Comment": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "taskId": {
+            "type": "string"
+          },
+          "authorId": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "taskId",
+          "authorId",
+          "body",
+          "createdAt"
+        ],
+        "additionalProperties": false
+      },
+      "PageInfo": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "hasNext": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "page",
+          "pageSize",
+          "total",
+          "hasNext"
+        ],
+        "additionalProperties": false
+      },
+      "NoteEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Note"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "NoteCollectionEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Note"
+            }
+          },
+          "pageInfo": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
+        },
+        "required": [
+          "data",
+          "pageInfo"
+        ],
+        "additionalProperties": false
+      },
+      "ProjectEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Project"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "ProjectCollectionEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Project"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "PeopleEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Person"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "TaskEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Task"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "TaskCollectionEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Task"
+            }
+          },
+          "pageInfo": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
+        },
+        "required": [
+          "data",
+          "pageInfo"
+        ],
+        "additionalProperties": false
+      },
+      "CommentEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Comment"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "CommentCollectionEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Comment"
+            }
+          },
+          "pageInfo": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
+        },
+        "required": [
+          "data",
+          "pageInfo"
+        ],
+        "additionalProperties": false
+      },
+      "ErrorEnvelope": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "fields": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "requestId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "requestId"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "parameters": {}
+  },
+  "paths": {
+    "/api/notes": {
+      "get": {
+        "summary": "List notes",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "default": ""
+            },
+            "required": false,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "updated-desc",
+                "updated-asc",
+                "title-asc",
+                "title-desc"
+              ],
+              "default": "updated-desc"
+            },
+            "required": false,
+            "name": "sort",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of notes.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": [
+                    {
+                      "id": "65a000000000000000000001",
+                      "title": "Release checklist",
+                      "body": "Confirm the migration, publish the release notes, and watch readiness after deploy.",
+                      "pinned": true,
+                      "createdAt": "2026-08-31T09:00:00.000Z",
+                      "updatedAt": "2026-09-03T08:45:00.000Z"
+                    }
+                  ],
+                  "pageInfo": {
+                    "page": 1,
+                    "pageSize": 10,
+                    "total": 18,
+                    "hasNext": true
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/NoteCollectionEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The query is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a note",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "body": {
+                    "type": "string",
+                    "maxLength": 10000,
+                    "default": ""
+                  },
+                  "pinned": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "required": [
+                  "title"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The created note.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "id": "65a000000000000000000001",
+                    "title": "Release checklist",
+                    "body": "Confirm the migration, publish the release notes, and watch readiness after deploy.",
+                    "pinned": true,
+                    "createdAt": "2026-08-31T09:00:00.000Z",
+                    "updatedAt": "2026-09-03T08:45:00.000Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/NoteEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects": {
+      "get": {
+        "summary": "List projects",
+        "responses": {
+          "200": {
+            "description": "All projects.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": [
+                    {
+                      "id": "76b000000000000000000001",
+                      "name": "Launch calendar",
+                      "description": "Coordinate the public release, support coverage, and final publishing sequence.",
+                      "color": "clay",
+                      "taskCount": 10,
+                      "doneCount": 3,
+                      "createdAt": "2026-08-10T09:00:00.000Z"
+                    },
+                    {
+                      "id": "76b000000000000000000002",
+                      "name": "Help center refresh",
+                      "description": "Rewrite high-traffic guidance and verify every path against the current product.",
+                      "color": "sage",
+                      "taskCount": 9,
+                      "doneCount": 2,
+                      "createdAt": "2026-08-10T09:00:00.000Z"
+                    },
+                    {
+                      "id": "76b000000000000000000003",
+                      "name": "Mobile field trial",
+                      "description": "Prepare devices, train the field team, and close issues from the two-week trial.",
+                      "color": "blue",
+                      "taskCount": 9,
+                      "doneCount": 2,
+                      "createdAt": "2026-08-10T09:00:00.000Z"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectCollectionEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{id}": {
+      "get": {
+        "summary": "Get a project",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{24}$"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The requested project.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "id": "76b000000000000000000001",
+                    "name": "Launch calendar",
+                    "description": "Coordinate the public release, support coverage, and final publishing sequence.",
+                    "color": "clay",
+                    "taskCount": 10,
+                    "doneCount": 3,
+                    "createdAt": "2026-08-10T09:00:00.000Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The identifier is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The project does not exist.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "PROJECT_NOT_FOUND",
+                    "message": "Project not found.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/people": {
+      "get": {
+        "summary": "List assignees",
+        "responses": {
+          "200": {
+            "description": "Lightweight assignee records.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": [
+                    {
+                      "id": "76a000000000000000000001",
+                      "name": "Inez Moore",
+                      "email": "inez@example.test",
+                      "initials": "IM",
+                      "color": "sage"
+                    },
+                    {
+                      "id": "76a000000000000000000002",
+                      "name": "Samir Patel",
+                      "email": "samir@example.test",
+                      "initials": "SP",
+                      "color": "clay"
+                    },
+                    {
+                      "id": "76a000000000000000000003",
+                      "name": "June Kim",
+                      "email": "june@example.test",
+                      "initials": "JK",
+                      "color": "blue"
+                    },
+                    {
+                      "id": "76a000000000000000000004",
+                      "name": "Theo Grant",
+                      "email": "theo@example.test",
+                      "initials": "TG",
+                      "color": "gold"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/PeopleEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tasks": {
+      "get": {
+        "summary": "List tasks",
+        "parameters": [
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{24}$"
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    ""
+                  ]
+                }
+              ],
+              "default": ""
+            },
+            "required": false,
+            "name": "projectId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{24}$"
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    ""
+                  ]
+                }
+              ],
+              "default": ""
+            },
+            "required": false,
+            "name": "assigneeId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "todo",
+                    "in-progress",
+                    "blocked",
+                    "done"
+                  ]
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    ""
+                  ]
+                }
+              ],
+              "default": ""
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "due-asc",
+                "updated-desc",
+                "priority-desc"
+              ],
+              "default": "due-asc"
+            },
+            "required": false,
+            "name": "sort",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A filtered page of tasks.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": [
+                    {
+                      "id": "76c000000000000000000001",
+                      "projectId": "76b000000000000000000001",
+                      "title": "Confirm launch-day support rota",
+                      "description": "Name the owner, confirm the handoff window, and leave the fallback path beside the primary plan.",
+                      "status": "todo",
+                      "priority": "medium",
+                      "assigneeId": "76a000000000000000000001",
+                      "dueDate": "2026-08-29",
+                      "createdAt": "2026-08-10T09:00:00.000Z",
+                      "updatedAt": "2026-09-01T09:00:00.000Z"
+                    },
+                    {
+                      "id": "76c000000000000000000002",
+                      "projectId": "76b000000000000000000002",
+                      "title": "Approve release email proof",
+                      "description": "Compare the latest proof with the approved source and record any difference before publishing.",
+                      "status": "in-progress",
+                      "priority": "low",
+                      "assigneeId": "76a000000000000000000002",
+                      "dueDate": "2026-09-03",
+                      "createdAt": "2026-08-11T09:00:00.000Z",
+                      "updatedAt": "2026-09-02T09:00:00.000Z"
+                    },
+                    {
+                      "id": "76c000000000000000000003",
+                      "projectId": "76b000000000000000000003",
+                      "title": "Rehearse rollback checklist",
+                      "description": "Run the full sequence with the people who will act on it and capture the decision at each stop.",
+                      "status": "blocked",
+                      "priority": "urgent",
+                      "assigneeId": "76a000000000000000000003",
+                      "dueDate": "2026-09-04",
+                      "createdAt": "2026-08-12T09:00:00.000Z",
+                      "updatedAt": "2026-09-03T09:00:00.000Z"
+                    },
+                    {
+                      "id": "76c000000000000000000004",
+                      "projectId": "76b000000000000000000001",
+                      "title": "Publish customer migration note",
+                      "description": "Verify the current behavior on a real device and add the result to the shared task record.",
+                      "status": "done",
+                      "priority": "high",
+                      "assigneeId": "76a000000000000000000004",
+                      "dueDate": "2026-09-07",
+                      "createdAt": "2026-08-13T09:00:00.000Z",
+                      "updatedAt": "2026-09-01T09:00:00.000Z"
+                    },
+                    {
+                      "id": "76c000000000000000000005",
+                      "projectId": "76b000000000000000000002",
+                      "title": "Close legal copy review",
+                      "description": "Name the owner, confirm the handoff window, and leave the fallback path beside the primary plan.",
+                      "status": "todo",
+                      "priority": "medium",
+                      "assigneeId": "76a000000000000000000001",
+                      "dueDate": "2026-09-12",
+                      "createdAt": "2026-08-14T09:00:00.000Z",
+                      "updatedAt": "2026-09-02T09:00:00.000Z"
+                    },
+                    {
+                      "id": "76c000000000000000000006",
+                      "projectId": "76b000000000000000000003",
+                      "title": "Verify status-page contacts",
+                      "description": "Compare the latest proof with the approved source and record any difference before publishing.",
+                      "status": "in-progress",
+                      "priority": "low",
+                      "assigneeId": "76a000000000000000000002",
+                      "dueDate": "2026-08-31",
+                      "createdAt": "2026-08-15T09:00:00.000Z",
+                      "updatedAt": "2026-09-03T09:00:00.000Z"
+                    },
+                    {
+                      "id": "76c000000000000000000007",
+                      "projectId": "76b000000000000000000001",
+                      "title": "Prepare launch metrics sheet",
+                      "description": "Run the full sequence with the people who will act on it and capture the decision at each stop.",
+                      "status": "blocked",
+                      "priority": "urgent",
+                      "assigneeId": "76a000000000000000000003",
+                      "dueDate": "2026-09-03",
+                      "createdAt": "2026-08-16T09:00:00.000Z",
+                      "updatedAt": "2026-09-01T09:00:00.000Z"
+                    },
+                    {
+                      "id": "76c000000000000000000008",
+                      "projectId": "76b000000000000000000002",
+                      "title": "Schedule partner briefing",
+                      "description": "Verify the current behavior on a real device and add the result to the shared task record.",
+                      "status": "done",
+                      "priority": "high",
+                      "assigneeId": "76a000000000000000000004",
+                      "dueDate": "2026-08-29",
+                      "createdAt": "2026-08-17T09:00:00.000Z",
+                      "updatedAt": "2026-09-02T09:00:00.000Z"
+                    },
+                    {
+                      "id": "76c000000000000000000009",
+                      "projectId": "76b000000000000000000003",
+                      "title": "Audit top search queries",
+                      "description": "Name the owner, confirm the handoff window, and leave the fallback path beside the primary plan.",
+                      "status": "todo",
+                      "priority": "medium",
+                      "assigneeId": "76a000000000000000000001",
+                      "dueDate": "2026-09-03",
+                      "createdAt": "2026-08-18T09:00:00.000Z",
+                      "updatedAt": "2026-09-03T09:00:00.000Z"
+                    },
+                    {
+                      "id": "76c00000000000000000000a",
+                      "projectId": "76b000000000000000000001",
+                      "title": "Rewrite account recovery guide",
+                      "description": "Compare the latest proof with the approved source and record any difference before publishing.",
+                      "status": "in-progress",
+                      "priority": "low",
+                      "assigneeId": "76a000000000000000000002",
+                      "dueDate": "2026-09-04",
+                      "createdAt": "2026-08-19T09:00:00.000Z",
+                      "updatedAt": "2026-09-01T09:00:00.000Z"
+                    },
+                    {
+                      "id": "76c00000000000000000000b",
+                      "projectId": "76b000000000000000000002",
+                      "title": "Capture new billing screenshots",
+                      "description": "Run the full sequence with the people who will act on it and capture the decision at each stop.",
+                      "status": "blocked",
+                      "priority": "urgent",
+                      "assigneeId": "76a000000000000000000003",
+                      "dueDate": "2026-09-07",
+                      "createdAt": "2026-08-20T09:00:00.000Z",
+                      "updatedAt": "2026-09-02T09:00:00.000Z"
+                    },
+                    {
+                      "id": "76c00000000000000000000c",
+                      "projectId": "76b000000000000000000003",
+                      "title": "Test every help-center redirect",
+                      "description": "Verify the current behavior on a real device and add the result to the shared task record.",
+                      "status": "done",
+                      "priority": "high",
+                      "assigneeId": "76a000000000000000000004",
+                      "dueDate": "2026-09-12",
+                      "createdAt": "2026-08-21T09:00:00.000Z",
+                      "updatedAt": "2026-09-03T09:00:00.000Z"
+                    }
+                  ],
+                  "pageInfo": {
+                    "page": 1,
+                    "pageSize": 12,
+                    "total": 28,
+                    "hasNext": true
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/TaskCollectionEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The query is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a task",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "projectId": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{24}$"
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 140
+                  },
+                  "description": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 1200
+                  },
+                  "priority": {
+                    "type": "string",
+                    "enum": [
+                      "low",
+                      "medium",
+                      "high",
+                      "urgent"
+                    ]
+                  },
+                  "assigneeId": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{24}$"
+                  },
+                  "dueDate": {
+                    "type": "string",
+                    "format": "date"
+                  }
+                },
+                "required": [
+                  "projectId",
+                  "title",
+                  "description",
+                  "priority",
+                  "assigneeId",
+                  "dueDate"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The created task.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "id": "76c000000000000000000001",
+                    "projectId": "76b000000000000000000001",
+                    "title": "Confirm launch-day support rota",
+                    "description": "Name the owner, confirm the handoff window, and leave the fallback path beside the primary plan.",
+                    "status": "todo",
+                    "priority": "medium",
+                    "assigneeId": "76a000000000000000000001",
+                    "dueDate": "2026-08-29",
+                    "createdAt": "2026-08-10T09:00:00.000Z",
+                    "updatedAt": "2026-09-01T09:00:00.000Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/TaskEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The project or assignee does not exist.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "NOTE_NOT_FOUND",
+                    "message": "Note not found.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tasks/{id}": {
+      "get": {
+        "summary": "Get a task",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{24}$"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The requested task.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "id": "76c000000000000000000001",
+                    "projectId": "76b000000000000000000001",
+                    "title": "Confirm launch-day support rota",
+                    "description": "Name the owner, confirm the handoff window, and leave the fallback path beside the primary plan.",
+                    "status": "todo",
+                    "priority": "medium",
+                    "assigneeId": "76a000000000000000000001",
+                    "dueDate": "2026-08-29",
+                    "createdAt": "2026-08-10T09:00:00.000Z",
+                    "updatedAt": "2026-09-01T09:00:00.000Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/TaskEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The identifier is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The task does not exist.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "TASK_NOT_FOUND",
+                    "message": "Task not found.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tasks/{id}/status": {
+      "patch": {
+        "summary": "Move a task",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{24}$"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "todo",
+                      "in-progress",
+                      "blocked",
+                      "done"
+                    ]
+                  },
+                  "updatedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "status",
+                  "updatedAt"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The moved task.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "id": "76c000000000000000000002",
+                    "projectId": "76b000000000000000000002",
+                    "title": "Approve release email proof",
+                    "description": "Compare the latest proof with the approved source and record any difference before publishing.",
+                    "status": "in-progress",
+                    "priority": "low",
+                    "assigneeId": "76a000000000000000000002",
+                    "dueDate": "2026-09-03",
+                    "createdAt": "2026-08-11T09:00:00.000Z",
+                    "updatedAt": "2026-09-02T09:00:00.000Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/TaskEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The task does not exist.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "NOTE_NOT_FOUND",
+                    "message": "Note not found.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The status token is stale.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "TASK_CONFLICT",
+                    "message": "This task changed after you opened it. Load the current task and try again.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/comments": {
+      "get": {
+        "summary": "List task comments",
+        "parameters": [
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{24}$"
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    ""
+                  ]
+                }
+              ],
+              "default": ""
+            },
+            "required": false,
+            "name": "taskId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A task comment timeline.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": [
+                    {
+                      "id": "76d000000000000000000001",
+                      "taskId": "76c000000000000000000001",
+                      "authorId": "76a000000000000000000002",
+                      "body": "The first review is complete; two wording changes remain before approval.",
+                      "createdAt": "2026-09-01T10:00:00.000Z"
+                    },
+                    {
+                      "id": "76d000000000000000000002",
+                      "taskId": "76c000000000000000000002",
+                      "authorId": "76a000000000000000000003",
+                      "body": "I checked this on the trial device and added the exact failure time to the task.",
+                      "createdAt": "2026-09-02T11:00:00.000Z"
+                    },
+                    {
+                      "id": "76d000000000000000000003",
+                      "taskId": "76c000000000000000000003",
+                      "authorId": "76a000000000000000000004",
+                      "body": "The owner confirmed the handoff window and the backup is now on the calendar.",
+                      "createdAt": "2026-09-03T12:00:00.000Z"
+                    },
+                    {
+                      "id": "76d000000000000000000004",
+                      "taskId": "76c000000000000000000004",
+                      "authorId": "76a000000000000000000001",
+                      "body": "This is ready for one final check against the published source.",
+                      "createdAt": "2026-09-01T13:00:00.000Z"
+                    },
+                    {
+                      "id": "76d000000000000000000005",
+                      "taskId": "76c000000000000000000005",
+                      "authorId": "76a000000000000000000002",
+                      "body": "The first review is complete; two wording changes remain before approval.",
+                      "createdAt": "2026-09-02T14:00:00.000Z"
+                    },
+                    {
+                      "id": "76d000000000000000000006",
+                      "taskId": "76c000000000000000000006",
+                      "authorId": "76a000000000000000000003",
+                      "body": "I checked this on the trial device and added the exact failure time to the task.",
+                      "createdAt": "2026-09-03T15:00:00.000Z"
+                    },
+                    {
+                      "id": "76d000000000000000000007",
+                      "taskId": "76c000000000000000000007",
+                      "authorId": "76a000000000000000000004",
+                      "body": "The owner confirmed the handoff window and the backup is now on the calendar.",
+                      "createdAt": "2026-09-01T16:00:00.000Z"
+                    },
+                    {
+                      "id": "76d000000000000000000008",
+                      "taskId": "76c000000000000000000008",
+                      "authorId": "76a000000000000000000001",
+                      "body": "This is ready for one final check against the published source.",
+                      "createdAt": "2026-09-02T17:00:00.000Z"
+                    },
+                    {
+                      "id": "76d000000000000000000009",
+                      "taskId": "76c000000000000000000001",
+                      "authorId": "76a000000000000000000002",
+                      "body": "The first review is complete; two wording changes remain before approval.",
+                      "createdAt": "2026-09-03T10:00:00.000Z"
+                    },
+                    {
+                      "id": "76d00000000000000000000a",
+                      "taskId": "76c000000000000000000002",
+                      "authorId": "76a000000000000000000003",
+                      "body": "I checked this on the trial device and added the exact failure time to the task.",
+                      "createdAt": "2026-09-01T11:00:00.000Z"
+                    },
+                    {
+                      "id": "76d00000000000000000000b",
+                      "taskId": "76c000000000000000000003",
+                      "authorId": "76a000000000000000000004",
+                      "body": "The owner confirmed the handoff window and the backup is now on the calendar.",
+                      "createdAt": "2026-09-02T12:00:00.000Z"
+                    },
+                    {
+                      "id": "76d00000000000000000000c",
+                      "taskId": "76c000000000000000000004",
+                      "authorId": "76a000000000000000000001",
+                      "body": "This is ready for one final check against the published source.",
+                      "createdAt": "2026-09-03T13:00:00.000Z"
+                    },
+                    {
+                      "id": "76d00000000000000000000d",
+                      "taskId": "76c000000000000000000005",
+                      "authorId": "76a000000000000000000002",
+                      "body": "The first review is complete; two wording changes remain before approval.",
+                      "createdAt": "2026-09-01T14:00:00.000Z"
+                    },
+                    {
+                      "id": "76d00000000000000000000e",
+                      "taskId": "76c000000000000000000006",
+                      "authorId": "76a000000000000000000003",
+                      "body": "I checked this on the trial device and added the exact failure time to the task.",
+                      "createdAt": "2026-09-02T15:00:00.000Z"
+                    },
+                    {
+                      "id": "76d00000000000000000000f",
+                      "taskId": "76c000000000000000000007",
+                      "authorId": "76a000000000000000000004",
+                      "body": "The owner confirmed the handoff window and the backup is now on the calendar.",
+                      "createdAt": "2026-09-03T16:00:00.000Z"
+                    }
+                  ],
+                  "pageInfo": {
+                    "page": 1,
+                    "pageSize": 20,
+                    "total": 15,
+                    "hasNext": false
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/CommentCollectionEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The query is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Add a task comment",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "taskId": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{24}$"
+                  },
+                  "authorId": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{24}$"
+                  },
+                  "body": {
+                    "type": "string",
+                    "minLength": 4,
+                    "maxLength": 1200
+                  }
+                },
+                "required": [
+                  "taskId",
+                  "authorId",
+                  "body"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The created comment.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "id": "76d000000000000000000001",
+                    "taskId": "76c000000000000000000001",
+                    "authorId": "76a000000000000000000002",
+                    "body": "The first review is complete; two wording changes remain before approval.",
+                    "createdAt": "2026-09-01T10:00:00.000Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/CommentEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The task or author does not exist.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "NOTE_NOT_FOUND",
+                    "message": "Note not found.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notes/{id}": {
+      "get": {
+        "summary": "Get a note",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{24}$"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The requested note.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "id": "65a000000000000000000001",
+                    "title": "Release checklist",
+                    "body": "Confirm the migration, publish the release notes, and watch readiness after deploy.",
+                    "pinned": true,
+                    "createdAt": "2026-08-31T09:00:00.000Z",
+                    "updatedAt": "2026-09-03T08:45:00.000Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/NoteEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The note identifier is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The note does not exist.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "NOTE_NOT_FOUND",
+                    "message": "Note not found.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "summary": "Update a note",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{24}$"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "body": {
+                    "type": "string",
+                    "maxLength": 10000,
+                    "default": ""
+                  },
+                  "pinned": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "updatedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "updatedAt"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated note.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "id": "65a000000000000000000001",
+                    "title": "Release checklist",
+                    "body": "Confirm the migration, publish the release notes, and watch readiness after deploy.",
+                    "pinned": true,
+                    "createdAt": "2026-08-31T09:00:00.000Z",
+                    "updatedAt": "2026-09-03T08:45:00.000Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/NoteEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The note does not exist.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "NOTE_NOT_FOUND",
+                    "message": "Note not found.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The update token is stale.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "NOTE_CONFLICT",
+                    "message": "This note changed after you opened it. Review the latest version and try again.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete a note",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{24}$"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The note was deleted."
+          },
+          "400": {
+            "description": "The note identifier is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The note does not exist.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "NOTE_NOT_FOUND",
+                    "message": "Note not found.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "webhooks": {}
+}

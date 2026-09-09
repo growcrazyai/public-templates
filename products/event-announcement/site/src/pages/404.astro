@@ -1,0 +1,27 @@
+---
+export const prerender = true;
+import MarketingLayout from "../layouts/MarketingLayout.astro";
+---
+
+<MarketingLayout
+  title="Page not found"
+  description="This Lattice Day route could not be found."
+  ><section class="section error container">
+    <p class="eyebrow">404 · Off the map</p><h1 class="display">
+      This path ends here.
+    </h1><p class="lede">
+      The update may have moved, or the route may never have existed.
+    </p><a class="button" href="/">Return to the event</a>
+  </section></MarketingLayout
+>
+<style>
+  .error {
+    min-height: 65vh;
+  }
+  h1 {
+    margin-block: var(--space-5);
+  }
+  a {
+    margin-top: var(--space-6);
+  }
+</style>

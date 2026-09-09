@@ -1,0 +1,1 @@
+"""Grounded analysis question resource."""

@@ -1,0 +1,47 @@
+---
+import "../styles/global.css";
+import JsonLd from "../components/JsonLd.astro";
+import SeoHead from "../components/SeoHead.astro";
+import SiteShell from "../components/SiteShell.astro";
+import ThemeScript from "../components/ThemeScript.astro";
+import { organizationJsonLd } from "../lib/metadata";
+interface Props {
+  title?: string;
+  description?: string;
+  canonical?: string;
+  image?: string;
+  type?: "website" | "article";
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+const {
+  title,
+  description,
+  canonical,
+  image,
+  type,
+  noindex,
+  jsonLd = organizationJsonLd(),
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="theme-color" content="#e9e4d8" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <ThemeScript />
+    <SeoHead
+      title={title}
+      description={description}
+      canonical={canonical}
+      image={image}
+      type={type}
+      noindex={noindex}
+    />
+    <JsonLd data={jsonLd} />
+  </head>
+  <body><SiteShell><slot /></SiteShell></body>
+</html>

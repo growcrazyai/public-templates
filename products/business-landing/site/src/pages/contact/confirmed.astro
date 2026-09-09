@@ -1,0 +1,70 @@
+---
+export const prerender = false;
+import MarketingLayout from "../../layouts/MarketingLayout.astro";
+const reference = Astro.url.searchParams.get("reference") ?? "ENQ-RECORDED";
+---
+
+<MarketingLayout
+  title="Enquiry received"
+  description="Rookwood Joinery has received your project enquiry."
+>
+  <section class="section confirmation container">
+    <p class="eyebrow">Enquiry {reference}</p><h1 class="display">
+      Thank you. Your project is on the bench.
+    </h1><p class="lede">
+      We have stored the details you sent. Tom or Nia will reply using your
+      preferred contact method within two working days.
+    </p><div class="next">
+      <p>
+        If useful, have a rough room width and two or three photographs ready
+        for the first conversation. Exact measurements can wait.
+      </p><a class="button" href="/">Return to Rookwood</a>
+    </div>
+  </section>
+</MarketingLayout>
+<style>
+  .confirmation {
+    min-height: 68vh;
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: var(--space-8);
+    align-content: center;
+  }
+  .confirmation .eyebrow,
+  .confirmation h1 {
+    grid-column: 1;
+  }
+  h1 {
+    max-width: 11ch;
+    margin-block: var(--space-4);
+  }
+  .lede {
+    grid-column: 1;
+  }
+  .next {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    align-self: end;
+    border-top: 0.35rem solid var(--accent);
+    padding: var(--space-5);
+    background: var(--surface);
+  }
+  .next p {
+    color: var(--muted);
+  }
+  .next a {
+    margin-top: var(--space-4);
+  }
+  @media (max-width: 46rem) {
+    .confirmation {
+      grid-template-columns: 1fr;
+    }
+    .confirmation .eyebrow,
+    .confirmation h1,
+    .lede,
+    .next {
+      grid-column: 1;
+      grid-row: auto;
+    }
+  }
+</style>

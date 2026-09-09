@@ -1,0 +1,123 @@
+---
+const { pathname } = Astro.url;
+const links = [
+  { href: "/#schedule", label: "Schedule" },
+  { href: "/#speakers", label: "Speakers" },
+  { href: "/#venue", label: "Venue" },
+  { href: "/articles/", label: "Updates" },
+  { href: "/contact/", label: "RSVP" },
+];
+---
+
+<nav class="desktop-nav" aria-label="Primary navigation">
+  <ul>
+    {
+      links.map(({ href, label }) => (
+        <li>
+          <a
+            href={href}
+            aria-current={
+              href.startsWith("/") &&
+              !href.startsWith("/#") &&
+              pathname.startsWith(href)
+                ? "page"
+                : undefined
+            }
+          >
+            {label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+<details class="mobile-nav">
+  <summary aria-label="Open navigation">Menu</summary>
+  <nav aria-label="Mobile navigation">
+    <ul>
+      {
+        links.map(({ href, label }) => (
+          <li>
+            <a
+              href={href}
+              aria-current={
+                href.startsWith("/") &&
+                !href.startsWith("/#") &&
+                pathname.startsWith(href)
+                  ? "page"
+                  : undefined
+              }
+            >
+              {label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</details>
+<style>
+  .mobile-nav {
+    display: none;
+    position: relative;
+  }
+  ul {
+    display: flex;
+    align-items: center;
+    gap: clamp(0.5rem, 2vw, 1.5rem);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  a {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    padding-inline: 0.25rem;
+    font-size: var(--step--1);
+    font-weight: 650;
+    text-decoration: none;
+  }
+  a[aria-current="page"] {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 0.2rem;
+  }
+  summary {
+    min-height: 2.75rem;
+    align-content: center;
+    cursor: pointer;
+    font-size: var(--step--1);
+    font-weight: 700;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  .mobile-nav nav {
+    position: absolute;
+    z-index: 4;
+    top: calc(100% + var(--space-2));
+    right: 0;
+    min-width: 11rem;
+    border: 1px solid var(--border);
+    padding: var(--space-2);
+    background: var(--surface-raised);
+  }
+  .mobile-nav ul {
+    display: grid;
+    gap: 0;
+  }
+  .mobile-nav a {
+    width: 100%;
+    padding-inline: var(--space-3);
+  }
+  @media (max-width: 54rem) {
+    .desktop-nav {
+      display: none;
+    }
+    .mobile-nav {
+      display: block;
+    }
+  }
+</style>

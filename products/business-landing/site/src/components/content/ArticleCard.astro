@@ -1,0 +1,104 @@
+---
+import type { Article } from "../../content-source";
+import { articleUrl } from "../../lib/urls";
+import { formatDate } from "../../lib/locale";
+import ResponsiveImage from "../ResponsiveImage.astro";
+import TagList from "./TagList.astro";
+interface Props {
+  article: Article;
+  priority?: boolean;
+}
+const { article, priority = false } = Astro.props;
+---
+
+<article class="card">
+  <a
+    class="media"
+    href={articleUrl(article.id)}
+    tabindex="-1"
+    aria-hidden="true"
+    >{
+      article.data.cover ? (
+        <ResponsiveImage
+          src={article.data.cover}
+          alt=""
+          ratio={article.data.coverRatio}
+          position={article.data.coverPosition}
+          priority={priority}
+        />
+      ) : (
+        <span class="missing-image">
+          <>
+            <span>Workshop note</span>
+            <strong>{article.data.title.slice(0, 1)}</strong>
+          </>
+        </span>
+      )
+    }</a
+  >
+  <div class="card-body">
+    <div class="meta">
+      <time datetime={article.data.publishedAt.toISOString()}
+        >{formatDate(article.data.publishedAt)}</time
+      ><TagList topics={article.data.topics} />
+    </div><h2><a href={articleUrl(article.id)}>{article.data.title}</a></h2><p>
+      {article.data.description}
+    </p>
+  </div>
+</article>
+<style>
+  .card {
+    display: grid;
+    gap: var(--space-4);
+  }
+  .media {
+    display: block;
+    overflow: hidden;
+    background: var(--surface);
+    text-decoration: none;
+  }
+  .media :global(picture),
+  .media :global(img) {
+    width: 100%;
+    height: 100%;
+  }
+  .missing-image {
+    aspect-ratio: 16/10;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: var(--space-5);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .missing-image strong {
+    color: var(--accent);
+    font: 600 8rem/0.7 var(--font-editorial);
+    text-align: right;
+  }
+  .meta {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    align-items: center;
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+  .meta :global(a) {
+    min-height: 2rem;
+    padding-inline: 0.55rem;
+  }
+  h2 {
+    margin-block: var(--space-3) var(--space-2);
+    font: 570 var(--step-2)/1.08 var(--font-editorial);
+    letter-spacing: -0.02em;
+  }
+  h2 a {
+    text-decoration: none;
+  }
+  .card-body > p {
+    margin: 0;
+    color: var(--muted);
+  }
+</style>

@@ -1,0 +1,11 @@
+# Cairn Help
+
+Cairn Help contains verified instructions and reference material for Cairn, a shared planning workspace.
+
+Canonical home: https://help.cairn.example/
+Documentation routes: https://help.cairn.example/docs/
+Sections: getting started, guides, reference, troubleshooting
+Changelog: https://help.cairn.example/changelog/
+Syndication: https://help.cairn.example/rss.xml
+
+Every documentation page begins with a concise answer. Reference pages include exact formats and examples. Troubleshooting pages include structured related questions.

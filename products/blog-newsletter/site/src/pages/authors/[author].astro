@@ -1,0 +1,101 @@
+---
+export const prerender = true;
+import {
+  getArticlesByAuthor,
+  getAuthors,
+  type Author,
+} from "../../content-source";
+import ArticleGrid from "../../components/content/ArticleGrid.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import ResponsiveImage from "../../components/ResponsiveImage.astro";
+import MarketingLayout from "../../layouts/MarketingLayout.astro";
+
+export async function getStaticPaths() {
+  return (await getAuthors()).map((author) => ({
+    params: { author: author.id },
+    props: { author },
+  }));
+}
+
+const { author } = Astro.props as { author: Author };
+const articles = await getArticlesByAuthor(author.id);
+---
+
+<MarketingLayout
+  title={author.data.name}
+  description={`${author.data.bio} Read ${articles.length} articles by ${author.data.name} in Common Measure.`}
+>
+  <header class="section author-head container">
+    <div>
+      <Breadcrumbs
+        items={[
+          { label: "Home", href: "/" },
+          { label: "Authors", href: "/about/" },
+          { label: author.data.name },
+        ]}
+      /><p class="eyebrow">Contributing editor</p><h1 class="display">
+        {author.data.name}
+      </h1><p class="role">{author.data.role}</p><p class="lede">
+        {author.data.bio}
+      </p>
+    </div><ResponsiveImage
+      src={author.data.avatar}
+      alt={author.data.avatarAlt}
+      ratio="square"
+      priority
+    />
+  </header>
+  <section class="section surface" aria-labelledby="writing-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">{articles.length} articles</p><h2
+          class="section-title"
+          id="writing-title"
+        >
+          Writing by {author.data.name}
+        </h2>
+      </div><ArticleGrid articles={articles} />
+    </div>
+  </section>
+</MarketingLayout>
+<style>
+  .author-head {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: var(--space-8);
+    align-items: end;
+  }
+  .author-head .eyebrow {
+    margin-top: var(--space-8);
+  }
+  h1 {
+    max-width: 11ch;
+    margin-block: var(--space-4);
+  }
+  .role {
+    color: var(--accent-strong);
+    font-weight: 750;
+  }
+  .author-head :global(picture) {
+    max-width: 24rem;
+    margin-inline-start: auto;
+  }
+  .section-head {
+    display: grid;
+    grid-template-columns: 0.6fr 1.4fr;
+    gap: var(--space-5);
+    margin-bottom: var(--space-7);
+  }
+  .section-head h2 {
+    margin: 0;
+  }
+  @media (max-width: 46rem) {
+    .author-head,
+    .section-head {
+      grid-template-columns: 1fr;
+    }
+    .author-head :global(picture) {
+      margin-inline: 0;
+    }
+  }
+</style>

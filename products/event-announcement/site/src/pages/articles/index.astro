@@ -1,0 +1,67 @@
+---
+export const prerender = true;
+import { getArticles } from "../../content-source";
+import ArticleGrid from "../../components/content/ArticleGrid.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import SearchIsland from "../../components/SearchIsland.astro";
+import MarketingLayout from "../../layouts/MarketingLayout.astro";
+
+const articles = await getArticles();
+---
+
+<MarketingLayout
+  title="Event updates"
+  description="Programme thinking, arrival details, and preparation notes for Lattice Day 2026."
+>
+  <header class="section archive-head container">
+    <div>
+      <Breadcrumbs
+        items={[{ label: "Home", href: "/" }, { label: "Event updates" }]}
+      />
+      <p class="eyebrow">Before the day · {articles.length} updates</p>
+      <h1 class="display">Enough detail to arrive ready.</h1>
+    </div>
+    <p class="lede">
+      Why the programme has one track, how to reach the room, and what to bring
+      to the practical clinic on 12 November.
+    </p>
+  </header>
+  <div class="container"><SearchIsland /></div>
+  <section class="section container" aria-labelledby="updates-title">
+    <div class="section-head">
+      <p class="eyebrow">The full set</p>
+      <h2 class="section-title" id="updates-title">Three notes for the day.</h2>
+    </div>
+    <ArticleGrid articles={articles} />
+  </section>
+</MarketingLayout>
+
+<style>
+  .archive-head {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: var(--space-8);
+    align-items: end;
+  }
+  .archive-head .eyebrow {
+    margin-top: var(--space-8);
+  }
+  h1 {
+    max-width: 11ch;
+  }
+  .section-head {
+    display: grid;
+    grid-template-columns: 0.7fr 1.3fr;
+    gap: var(--space-5);
+    margin-bottom: var(--space-7);
+  }
+  .section-head h2 {
+    margin: 0;
+  }
+  @media (max-width: 46rem) {
+    .archive-head,
+    .section-head {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

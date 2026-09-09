@@ -1,0 +1,228 @@
+---
+import FormErrors from "./FormErrors.astro";
+
+interface Props {
+  status?: string | null;
+  errors?: string[];
+  reference?: string | null;
+  remaining: number;
+}
+
+const { status, errors = [], reference, remaining } = Astro.props;
+const inPersonFull = remaining === 0;
+const state =
+  status === "full" || (inPersonFull && !status) ? "full" : (status ?? "idle");
+---
+
+<div class="form-frame" data-current-state={state}>
+  {
+    status === "success" && (
+      <p class="status" data-kind="success" role="status">
+        <strong>You're on the list{reference ? ` · ${reference}` : ""}.</strong>
+        <br />A confirmation is stored. Add the date to your calendar and watch
+        your inbox for arrival details.
+      </p>
+    )
+  }
+  {
+    status !== "success" && (status === "full" || inPersonFull) && (
+      <p class="status" data-kind="error" role="status">
+        <strong>The in-person room is full.</strong>
+        <br />
+        Livestream places remain open, and the three event updates are public.
+      </p>
+    )
+  }
+  {
+    status === "server-error" && (
+      <p class="status" data-kind="error" role="alert">
+        <strong>RSVPs are temporarily unavailable.</strong>
+        <br />
+        Please try again shortly or email hello@latticeday.example.
+      </p>
+    )
+  }
+  <FormErrors errors={errors} id="rsvp-errors" />
+  <form
+    method="post"
+    action="/api/contact"
+    aria-describedby={errors.length ? "rsvp-errors" : undefined}
+  >
+    <div class="fields two">
+      <label
+        >Name<input
+          name="name"
+          autocomplete="name"
+          required
+          minlength="2"
+          maxlength="80"
+        /></label
+      >
+      <label
+        >Email<input
+          name="email"
+          type="email"
+          autocomplete="email"
+          required
+        /></label
+      >
+    </div>
+    <fieldset>
+      <legend>How will you attend?</legend>
+      <label class="choice">
+        <input
+          type="radio"
+          name="attendance"
+          value="in-person"
+          required
+          disabled={inPersonFull}
+        />
+        <span
+          ><strong>In person</strong><small
+            >{inPersonFull ? "Full" : `${remaining} of 120 places remain`} · lunch
+            included</small
+          ></span
+        >
+      </label>
+      <label class="choice">
+        <input type="radio" name="attendance" value="livestream" required />
+        <span
+          ><strong>Livestream</strong><small
+            >Live sessions from the main hall · free</small
+          ></span
+        >
+      </label>
+    </fieldset>
+    <label>
+      Access or dietary needs <span>(optional)</span>
+      <textarea name="accessNeeds" rows="4" maxlength="500"></textarea>
+    </label>
+    <label class="honeypot" aria-hidden="true"
+      >Website<input name="website" tabindex="-1" autocomplete="off" /></label
+    >
+    <div class="form-actions">
+      <button class="button" type="submit"
+        ><span data-idle>Store my RSVP</span><span data-submitting hidden
+          >Storing…</span
+        ></button
+      >
+      <a href="/event.ics">Add event to calendar</a>
+    </div>
+  </form>
+  <ul class="sr-only" aria-label="Supported RSVP states">
+    <li>Idle</li><li>Submitting</li><li>Success</li><li>Validation error</li><li
+    >
+      Server error
+    </li><li>Full</li>
+  </ul>
+</div>
+
+<script>
+  for (const form of document.querySelectorAll<HTMLFormElement>(
+    ".form-frame form",
+  )) {
+    form.addEventListener("submit", () => {
+      form
+        .closest(".form-frame")
+        ?.setAttribute("data-current-state", "submitting");
+      form
+        .querySelector<HTMLElement>("[data-idle]")
+        ?.setAttribute("hidden", "");
+      form
+        .querySelector<HTMLElement>("[data-submitting]")
+        ?.removeAttribute("hidden");
+    });
+  }
+</script>
+
+<style>
+  .form-frame,
+  form,
+  .fields {
+    display: grid;
+    gap: var(--space-5);
+  }
+  .two {
+    grid-template-columns: 1fr 1fr;
+  }
+  label,
+  legend {
+    font-size: var(--step--1);
+    font-weight: 700;
+  }
+  label:not(.choice) {
+    display: grid;
+    gap: var(--space-2);
+  }
+  label > span {
+    color: var(--muted);
+    font-weight: 450;
+  }
+  input:not([type="radio"]),
+  textarea {
+    width: 100%;
+    min-height: 2.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: var(--space-3);
+    background: var(--surface-raised);
+    color: var(--text);
+    font: inherit;
+  }
+  fieldset {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    border: 0;
+    padding: 0;
+  }
+  legend {
+    margin-bottom: var(--space-2);
+  }
+  .choice {
+    display: grid;
+    grid-template-columns: 1.25rem 1fr;
+    gap: var(--space-3);
+    align-items: start;
+    border: 1px solid var(--border);
+    padding: var(--space-4);
+    cursor: pointer;
+  }
+  .choice input {
+    width: 1.1rem;
+    height: 1.1rem;
+    margin-top: 0.15rem;
+  }
+  .choice span,
+  .choice small {
+    display: block;
+  }
+  .choice small {
+    margin-top: var(--space-1);
+    color: var(--muted);
+    font-weight: 450;
+  }
+  .honeypot {
+    position: absolute;
+    left: -10000px;
+  }
+  .form-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+  }
+  .form-actions a {
+    min-height: 2.75rem;
+    display: inline-flex;
+    align-items: center;
+  }
+  @media (max-width: 38rem) {
+    .two {
+      grid-template-columns: 1fr;
+    }
+    .form-actions {
+      align-items: stretch;
+      flex-direction: column;
+    }
+  }
+</style>

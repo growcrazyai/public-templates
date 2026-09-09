@@ -1,0 +1,83 @@
+---
+export const prerender = false;
+import MarketingLayout from "../layouts/MarketingLayout.astro";
+import CallToAction from "../components/marketing/CallToAction.astro";
+import FAQ from "../components/marketing/FAQ.astro";
+import FeatureGrid from "../components/marketing/FeatureGrid.astro";
+import Hero from "../components/marketing/Hero.astro";
+import MediaFeature from "../components/marketing/MediaFeature.astro";
+import WaitlistForm from "../components/marketing/WaitlistForm.astro";
+import { getWaitlistCount } from "../schemas/waitlist";
+const count = getWaitlistCount();
+---
+
+<MarketingLayout>
+  <Hero
+    eyebrow="Daymark · shift handoffs without the scavenger hunt"
+    title="A handoff the next crew can actually use."
+    lede="Daymark turns the last ten minutes of a shift into a ninety-second briefing: unresolved work, decisions, photos, and the person who knows what changed."
+  />
+  <div class="container">
+    <WaitlistForm
+      status={Astro.url.searchParams.get("waitlist")}
+      count={count}
+    />
+  </div>
+  <MediaFeature
+    title="The outgoing crew leaves a trail, not a transcript."
+    body="Three prompts capture what is open, what changed, and what needs watching. Daymark assembles the answers into one calm briefing for the next shift."
+  />
+  <FeatureGrid
+    title="Built around the moment responsibility changes hands."
+    features={[
+      {
+        number: "01",
+        title: "Open work stays visible",
+        description:
+          "Unfinished tasks carry an owner, a next move, and the evidence already gathered.",
+      },
+      {
+        number: "02",
+        title: "Decisions keep their reason",
+        description:
+          "A short context line travels with each decision, so the next crew does not reopen settled ground.",
+      },
+      {
+        number: "03",
+        title: "Briefings respect the clock",
+        description:
+          "Incoming operators see the few items that can change their first hour—not a feed to clear.",
+      },
+    ]}
+  />
+  <FAQ
+    items={[
+      {
+        question: "Who is Daymark being built for?",
+        answer:
+          "Small operations teams that trade responsibility across shifts: venues, workshops, field services, and community facilities.",
+      },
+      {
+        question: "Does it replace our work-order system?",
+        answer:
+          "No. Daymark sits at the handoff, linking the few records the next crew needs without asking you to migrate the system of record.",
+      },
+      {
+        question: "What happens after I join?",
+        answer:
+          "We send one note when a pilot group opens. Early crews will help test the three-prompt handoff and the ninety-second briefing.",
+      },
+      {
+        question: "Will the pilot require a credit card?",
+        answer:
+          "No. Pilot terms and scope will be shared before anyone is invited to connect a crew.",
+      },
+    ]}
+  />
+  <CallToAction
+    title="Make the next shift easier to enter."
+    body={`Join ${count} operators helping shape a handoff that fits inside real closing work.`}
+    href="#waitlist"
+    label="Join the Daymark waitlist"
+  />
+</MarketingLayout>

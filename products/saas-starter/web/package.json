@@ -1,0 +1,58 @@
+{
+  "name": "web-app-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=24.20.0"
+  },
+  "scripts": {
+    "build": "next build",
+    "contract:check": "contract_tmp=$(mktemp -d); trap 'rm -rf \"$contract_tmp\"' EXIT; openapi-typescript contracts/api.openapi.json -o \"$contract_tmp/schema.d.ts\" && cmp \"$contract_tmp/schema.d.ts\" lib/api/generated/schema.d.ts",
+    "contract:write": "openapi-typescript contracts/api.openapi.json -o lib/api/generated/schema.d.ts",
+    "lint": "eslint . --max-warnings=0",
+    "start": "next start",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "dev": "next dev"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "5.9.1",
+    "@tanstack/react-query": "5.102.2",
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "geist": "1.7.2",
+    "lucide-react": "1.39.0",
+    "next": "15.5.25",
+    "next-themes": "0.4.6",
+    "radix-ui": "1.6.7",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "react-hook-form": "7.87.0",
+    "tailwind-merge": "3.6.0",
+    "zod": "4.5.4"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "3.3.5",
+    "@eslint/js": "9.39.5",
+    "@tailwindcss/postcss": "4.3.3",
+    "@testing-library/jest-dom": "7.0.1",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.1",
+    "@types/node": "24.10.13",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "eslint": "9.39.5",
+    "eslint-config-next": "15.5.25",
+    "jsdom": "30.0.1",
+    "msw": "2.15.0",
+    "openapi-typescript": "7.13.0",
+    "postcss": "8.5.26",
+    "prettier": "3.9.6",
+    "prettier-plugin-tailwindcss": "0.8.1",
+    "tailwindcss": "4.3.3",
+    "typescript": "6.0.3",
+    "vitest": "4.1.11"
+  }
+}

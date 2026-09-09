@@ -1,0 +1,72 @@
+---
+export const prerender = false;
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import ContactForm from "../components/ContactForm.astro";
+import MarketingLayout from "../layouts/MarketingLayout.astro";
+const status = Astro.url.searchParams.get("status");
+const errors = Astro.url.searchParams.getAll("error");
+---
+
+<MarketingLayout
+  title="Start a joinery project"
+  description="Tell Rookwood Joinery about a fitted storage, kitchen cabinetry, or repair project in and around Bath."
+>
+  <section class="section contact-grid container">
+    <div>
+      <Breadcrumbs
+        items={[{ label: "Home", href: "/" }, { label: "Contact" }]}
+      /><p class="eyebrow">Start a project</p><h1 class="display">
+        Tell us what the room needs to do.
+      </h1><p class="lede">
+        A rough width, your postcode, and a few words about what belongs in the
+        space are enough for a useful first reply.
+      </p><dl>
+        <div>
+          <dt>Workshop email</dt><dd>
+            <a href="mailto:hello@rookwoodjoinery.example"
+              >hello@rookwoodjoinery.example</a
+            >
+          </dd>
+        </div><div>
+          <dt>Survey area</dt><dd>
+            Bath, Bristol, and North Somerset. We consider farther projects when
+            the scope allows.
+          </dd>
+        </div>
+      </dl>
+    </div><ContactForm status={status} errors={errors} />
+  </section>
+</MarketingLayout>
+<style>
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 0.85fr 1.15fr;
+    gap: clamp(3rem, 9vw, 9rem);
+  }
+  .eyebrow {
+    margin-top: var(--space-8);
+  }
+  h1 {
+    max-width: 10ch;
+  }
+  dl {
+    margin-top: var(--space-7);
+  }
+  dl div {
+    padding-block: var(--space-4);
+    border-top: 1px solid var(--border);
+  }
+  dt {
+    font-size: var(--step--1);
+    font-weight: 750;
+  }
+  dd {
+    margin: var(--space-2) 0 0;
+    color: var(--muted);
+  }
+  @media (max-width: 50rem) {
+    .contact-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

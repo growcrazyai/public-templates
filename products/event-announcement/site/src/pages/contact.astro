@@ -1,0 +1,57 @@
+---
+export const prerender = false;
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import ContactForm from "../components/ContactForm.astro";
+import MarketingLayout from "../layouts/MarketingLayout.astro";
+import { eventConfig } from "../config/site";
+import { getRsvpAvailability } from "../schemas/contact";
+
+const status =
+  Astro.url.searchParams.get("rsvp") ?? Astro.url.searchParams.get("status");
+const errors = Astro.url.searchParams.getAll("error");
+const reference = Astro.url.searchParams.get("reference");
+const availability = getRsvpAvailability();
+---
+
+<MarketingLayout
+  title="RSVP"
+  description="Reserve a free in-person or livestream place for Lattice Day 2026 in Glasgow."
+>
+  <section class="section contact-grid container">
+    <div>
+      <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "RSVP" }]} />
+      <p class="eyebrow">RSVP · {availability.remaining} places remain</p>
+      <h1 class="display">Join the room, or join live.</h1>
+      <p class="lede">
+        {eventConfig.dateLabel} at {eventConfig.venue}, Glasgow. Attendance is
+        free; in-person capacity is {eventConfig.capacity} and lunch is included.
+      </p>
+      <a href="/event.ics">Add Lattice Day to your calendar →</a>
+    </div>
+    <ContactForm
+      status={status}
+      errors={errors}
+      reference={reference}
+      remaining={availability.remaining}
+    />
+  </section>
+</MarketingLayout>
+
+<style>
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 0.8fr 1.2fr;
+    gap: clamp(3rem, 9vw, 9rem);
+  }
+  .eyebrow {
+    margin-top: var(--space-8);
+  }
+  h1 {
+    max-width: 9ch;
+  }
+  @media (max-width: 50rem) {
+    .contact-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

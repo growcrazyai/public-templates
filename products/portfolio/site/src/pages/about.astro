@@ -1,0 +1,211 @@
+---
+export const prerender = true;
+import { getAuthors } from "../content-source";
+import AuthorCard from "../components/content/AuthorCard.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import ResponsiveImage from "../components/ResponsiveImage.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import workshop from "../assets/editorial/shared-table.png";
+import detail from "../assets/editorial/trail-marker.png";
+const authors = await getAuthors();
+---
+
+<BaseLayout
+  title="About"
+  description="Stillroom is an independent Bristol design practice for identity, editorial, and place."
+>
+  <>
+    <header class="about-head container">
+      <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "About" }]} />
+      <p class="eyebrow">About / Stillroom</p>
+      <h1>Small enough<br />to stay close.</h1>
+      <p class="lede">
+        Stillroom is an independent practice led by Mara Vale and Ilan Osei. We
+        work directly with the people making, running, and caring for each
+        project.
+      </p>
+    </header>
+
+    <section class="portrait container">
+      <ResponsiveImage
+        src={workshop}
+        alt="Abstract working table with clay shapes and shared materials"
+        ratio="wide"
+        priority
+      />
+      <p>
+        Our work moves between identity, editorial design, art direction, and
+        spatial graphics. The common thread is a real setting with something
+        specific to communicate.
+      </p>
+    </section>
+
+    <section class="capabilities container" aria-labelledby="cap-title">
+      <p class="eyebrow">Capabilities</p>
+      <h2 id="cap-title">From first question to working system.</h2>
+      <ol>
+        <li>
+          <span>01</span><strong>Direction</strong><p>
+            Research, positioning, naming, and the visual idea that gives the
+            work an edge.
+          </p>
+        </li>
+        <li>
+          <span>02</span><strong>Identity</strong><p>
+            Marks, type, colour, image direction, voice, and practical rules for
+            consistent use.
+          </p>
+        </li>
+        <li>
+          <span>03</span><strong>Expression</strong><p>
+            Editorial systems, campaigns, digital direction, packaging, signs,
+            and spaces.
+          </p>
+        </li>
+        <li>
+          <span>04</span><strong>Handover</strong><p>
+            Templates, production files, and clear choices the team can make
+            without us in the room.
+          </p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="approach">
+      <div class="approach-grid container">
+        <ResponsiveImage
+          src={detail}
+          alt="Red directional detail crossing a cream and charcoal field"
+          ratio="wide"
+        />
+        <div>
+          <p class="eyebrow">Working together</p>
+          <h2>Attention before decoration.</h2>
+          <p>
+            We begin by looking at the conditions already present: the room, the
+            audience, the awkward production constraint, the language people
+            actually use. That material makes the work recognisable.
+          </p>
+          <a href="/contact/">Tell us what you are making →</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="people container">
+      <p class="eyebrow">The studio</p>
+      {authors.map((author) => <AuthorCard author={author} />)}
+    </section>
+  </>
+</BaseLayout>
+
+<style>
+  .about-head {
+    display: grid;
+    grid-template-columns: 0.45fr 1.55fr;
+    gap: var(--space-5) var(--space-7);
+    padding-block: var(--space-6) var(--section);
+  }
+  .about-head :global(nav) {
+    grid-column: 1 / -1;
+  }
+  .about-head .eyebrow {
+    margin-top: var(--space-5);
+  }
+  h1 {
+    grid-column: 2;
+    margin: var(--space-8) 0 0;
+    font: 520 clamp(4rem, 10vw, 9rem) / 0.84 var(--font-editorial);
+    letter-spacing: -0.065em;
+  }
+  .about-head .lede {
+    grid-column: 2;
+    margin: var(--space-5) 0 0 28%;
+  }
+  .portrait :global(picture),
+  .portrait :global(img) {
+    width: 100%;
+  }
+  .portrait > p {
+    max-width: 36ch;
+    margin: var(--space-7) 0 0 50%;
+    font: 440 var(--step-2) / 1.28 var(--font-editorial);
+  }
+  .capabilities {
+    display: grid;
+    grid-template-columns: 0.45fr 1.55fr;
+    gap: var(--space-7);
+    padding-block: var(--section);
+  }
+  .capabilities h2 {
+    max-width: 13ch;
+    margin: 0;
+    font: 500 var(--step-3) / 1.05 var(--font-editorial);
+  }
+  ol {
+    grid-column: 2;
+    margin: var(--space-5) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: grid;
+    grid-template-columns: 3rem 0.7fr 1.3fr;
+    gap: var(--space-4);
+    padding-block: var(--space-5);
+    border-top: 1px solid var(--border);
+  }
+  li span,
+  li p {
+    color: var(--muted);
+  }
+  li p {
+    margin: 0;
+  }
+  .approach {
+    padding-block: var(--section);
+    background: var(--surface);
+  }
+  .approach-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: var(--space-8);
+    align-items: end;
+  }
+  .approach h2 {
+    max-width: 10ch;
+    margin-block: var(--space-4);
+    font: 500 var(--step-3) / 1.05 var(--font-editorial);
+  }
+  .approach a {
+    min-height: 2.75rem;
+    display: inline-flex;
+    align-items: center;
+    margin-top: var(--space-4);
+    font-weight: 700;
+  }
+  .people {
+    padding-block: var(--section);
+  }
+  @media (max-width: 46rem) {
+    .about-head,
+    .capabilities,
+    .approach-grid {
+      grid-template-columns: 1fr;
+    }
+    h1,
+    .about-head .lede,
+    ol {
+      grid-column: auto;
+    }
+    .about-head .lede,
+    .portrait > p {
+      margin-left: 0;
+    }
+    li {
+      grid-template-columns: 2rem 1fr;
+    }
+    li p {
+      grid-column: 2;
+    }
+  }
+</style>

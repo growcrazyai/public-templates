@@ -1,0 +1,53 @@
+---
+export const prerender = false;
+import MarketingLayout from "../../layouts/MarketingLayout.astro";
+import { getWaitlistCount } from "../../schemas/waitlist";
+const count = getWaitlistCount();
+const existing = Astro.url.searchParams.get("joined") === "existing";
+---
+
+<MarketingLayout
+  title="Waitlist confirmed"
+  description="Your Daymark pilot waitlist place is recorded."
+>
+  <section class="section confirmation container" data-waitlist-count={count}>
+    <p class="eyebrow">Waitlist confirmed</p>
+    <h1 class="display">
+      {
+        existing
+          ? "You were already on the list."
+          : "Your crew has a place in line."
+      }
+    </h1>
+    <p class="lede">
+      There are now {count} early operators on the Daymark list. We will write once
+      when a pilot place is ready—nothing in between.
+    </p>
+    <div>
+      <a class="button" href="/articles/">Read the launch journal</a><a href="/"
+        >Return to Daymark</a
+      >
+    </div>
+  </section>
+</MarketingLayout>
+<style>
+  .confirmation {
+    min-height: 68vh;
+    display: grid;
+    align-content: center;
+  }
+  h1 {
+    max-width: 12ch;
+    margin-block: var(--space-4);
+  }
+  .lede {
+    max-width: 58ch;
+  }
+  .confirmation div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-5);
+    margin-top: var(--space-6);
+  }
+</style>

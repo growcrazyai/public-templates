@@ -1,0 +1,124 @@
+{
+  "products": [
+    {
+      "name": "agency-services",
+      "tech_line": "content-site",
+      "path": "products/agency-services"
+    },
+    {
+      "name": "ai-assistant",
+      "tech_line": "web-app",
+      "path": "products/ai-assistant"
+    },
+    {
+      "name": "ai-data-analyst",
+      "tech_line": "data-app",
+      "path": "products/ai-data-analyst"
+    },
+    {
+      "name": "analytics-dashboard",
+      "tech_line": "data-app",
+      "path": "products/analytics-dashboard"
+    },
+    {
+      "name": "blog-newsletter",
+      "tech_line": "content-site",
+      "path": "products/blog-newsletter"
+    },
+    {
+      "name": "booking-scheduling",
+      "tech_line": "web-app",
+      "path": "products/booking-scheduling"
+    },
+    {
+      "name": "business-landing",
+      "tech_line": "content-site",
+      "path": "products/business-landing"
+    },
+    {
+      "name": "course-learning",
+      "tech_line": "web-app",
+      "path": "products/course-learning"
+    },
+    {
+      "name": "crm-sales",
+      "tech_line": "web-app",
+      "path": "products/crm-sales"
+    },
+    {
+      "name": "developer-tool-console",
+      "tech_line": "web-app",
+      "path": "products/developer-tool-console"
+    },
+    {
+      "name": "docs-kb",
+      "tech_line": "content-site",
+      "path": "products/docs-kb"
+    },
+    {
+      "name": "event-announcement",
+      "tech_line": "content-site",
+      "path": "products/event-announcement"
+    },
+    {
+      "name": "field-ops",
+      "tech_line": "mobile-app",
+      "path": "products/field-ops"
+    },
+    {
+      "name": "financial-planning",
+      "tech_line": "data-app",
+      "path": "products/financial-planning"
+    },
+    {
+      "name": "internal-tools",
+      "tech_line": "web-app",
+      "path": "products/internal-tools"
+    },
+    {
+      "name": "invoicing-billing",
+      "tech_line": "web-app",
+      "path": "products/invoicing-billing"
+    },
+    {
+      "name": "launch-waitlist",
+      "tech_line": "content-site",
+      "path": "products/launch-waitlist"
+    },
+    {
+      "name": "marketplace-listings",
+      "tech_line": "web-app",
+      "path": "products/marketplace-listings"
+    },
+    {
+      "name": "mobile-companion",
+      "tech_line": "mobile-app",
+      "path": "products/mobile-companion"
+    },
+    {
+      "name": "online-store",
+      "tech_line": "web-app",
+      "path": "products/online-store"
+    },
+    {
+      "name": "portfolio",
+      "tech_line": "content-site",
+      "path": "products/portfolio"
+    },
+    {
+      "name": "project-task-management",
+      "tech_line": "web-app",
+      "path": "products/project-task-management"
+    },
+    {
+      "name": "saas-starter",
+      "tech_line": "web-app",
+      "path": "products/saas-starter"
+    },
+    {
+      "name": "team-workspace",
+      "tech_line": "web-app",
+      "path": "products/team-workspace"
+    }
+  ]
+}

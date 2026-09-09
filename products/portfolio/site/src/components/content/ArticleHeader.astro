@@ -1,0 +1,96 @@
+---
+import type { Article, Author } from "../../content-source";
+import { formatDate } from "../../lib/locale";
+import Breadcrumbs from "../Breadcrumbs.astro";
+import ResponsiveImage from "../ResponsiveImage.astro";
+import TagList from "./TagList.astro";
+interface Props {
+  article: Article;
+  author: Author;
+}
+const { article, author } = Astro.props;
+---
+
+<header class="article-header container">
+  <Breadcrumbs
+    items={[
+      { label: "Home", href: "/" },
+      { label: "Notes", href: "/articles/" },
+      { label: article.data.title },
+    ]}
+  />
+  <div class="header-grid">
+    <div>
+      <TagList topics={article.data.topics} /><h1>{article.data.title}</h1><p
+        class="description"
+      >
+        {article.data.description}
+      </p><p class="byline">
+        By {author.data.name} · <time
+          datetime={article.data.publishedAt.toISOString()}
+          >{formatDate(article.data.publishedAt)}</time
+        >
+      </p>
+    </div><aside class="summary" aria-labelledby="summary-title">
+      <p class="eyebrow" id="summary-title">In brief</p><p>
+        {article.data.summary}
+      </p>
+    </aside>
+  </div>
+  {
+    article.data.cover && article.data.coverAlt && (
+      <ResponsiveImage
+        src={article.data.cover}
+        alt={article.data.coverAlt}
+        ratio={article.data.coverRatio}
+        position={article.data.coverPosition}
+        priority
+      />
+    )
+  }
+</header>
+<style>
+  .article-header {
+    padding-block: var(--space-7);
+  }
+  .header-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 0.65fr;
+    gap: clamp(2rem, 8vw, 8rem);
+    align-items: end;
+    margin-block: var(--space-7);
+  }
+  h1 {
+    max-width: 15ch;
+    margin-block: var(--space-5);
+    font: 570 var(--step-4)/0.98 var(--font-editorial);
+    letter-spacing: -0.035em;
+  }
+  .description {
+    max-width: 54ch;
+    color: var(--muted);
+    font-size: var(--step-1);
+    line-height: 1.5;
+  }
+  .byline {
+    margin: var(--space-5) 0 0;
+    font-size: var(--step--1);
+    font-weight: 700;
+  }
+  .summary {
+    padding: var(--space-5);
+    border-top: 0.35rem solid var(--accent);
+    background: var(--surface);
+  }
+  .summary p:last-child {
+    margin: var(--space-3) 0 0;
+    font-family: var(--font-editorial);
+    font-size: var(--step-1);
+    line-height: 1.5;
+  }
+  @media (max-width: 48rem) {
+    .header-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

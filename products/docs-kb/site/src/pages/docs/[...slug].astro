@@ -1,0 +1,301 @@
+---
+export const prerender = true;
+import { docSections, getDoc, getDocs, renderDoc } from "../../content-source";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import TableOfContents from "../../components/content/TableOfContents.astro";
+import Prose from "../../components/content/Prose.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { faqJsonLd, organizationJsonLd } from "../../lib/metadata";
+import { formatDate } from "../../lib/locale";
+
+export async function getStaticPaths() {
+  return (await getDocs()).map((doc) => ({ params: { slug: doc.id } }));
+}
+
+const docs = await getDocs();
+const doc = await getDoc(Astro.params.slug ?? "");
+if (!doc) return Astro.redirect("/404/");
+const { Content, headings } = await renderDoc(doc);
+const section = docSections.find(({ id }) => id === doc.data.section);
+if (!section) throw new Error(`Missing section ${doc.data.section}`);
+const activeIndex = docs.findIndex(({ id }) => id === doc.id);
+const previous = docs[activeIndex - 1];
+const next = docs[activeIndex + 1];
+const jsonLd = doc.data.faq
+  ? [organizationJsonLd(), faqJsonLd(doc.data.faq)]
+  : organizationJsonLd();
+---
+
+<BaseLayout
+  title={doc.data.title}
+  description={doc.data.description}
+  jsonLd={jsonLd}
+>
+  <div class="docs-shell container">
+    <aside class="section-sidebar" aria-label="Documentation sections">
+      <p class="eyebrow">Documentation</p>
+      {
+        docSections.map((item) => {
+          const sectionDocs = docs.filter(
+            (candidate) => candidate.data.section === item.id,
+          );
+          return (
+            <details open={item.id === doc.data.section}>
+              <summary>{item.title}</summary>
+              <ol>
+                {sectionDocs.map((candidate) => (
+                  <li>
+                    <a
+                      href={`/docs/${candidate.id}/`}
+                      aria-current={
+                        candidate.id === doc.id ? "page" : undefined
+                      }
+                    >
+                      {candidate.data.title}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </details>
+          );
+        })
+      }
+    </aside>
+
+    <article class="doc">
+      <Breadcrumbs
+        items={[
+          { label: "Help", href: "/" },
+          { label: section.title, href: `/#${section.id}` },
+          { label: doc.data.title },
+        ]}
+      />
+      <header>
+        <p class="eyebrow">{section.title}</p>
+        <h1>{doc.data.title}</h1>
+        <p class="description">{doc.data.description}</p>
+        <p class="updated">
+          Updated <time datetime={doc.data.updatedAt.toISOString()}
+            >{formatDate(doc.data.updatedAt)}</time
+          >
+        </p>
+      </header>
+      <TableOfContents headings={headings} />
+      <Prose><Content /></Prose>
+      {
+        doc.data.faq && (
+          <section class="quick-answers" aria-labelledby="quick-title">
+            <p class="eyebrow">Quick answers</p>
+            <h2 id="quick-title">Related questions</h2>
+            {doc.data.faq.map((item) => (
+              <details>
+                <summary>{item.question}</summary>
+                <p>{item.answer}</p>
+              </details>
+            ))}
+          </section>
+        )
+      }
+      <nav class="doc-pager" aria-label="Previous and next documentation">
+        <div>
+          {
+            previous && (
+              <>
+                <>
+                  <span>Previous</span>
+                  <a href={`/docs/${previous.id}/`}>{previous.data.title}</a>
+                </>
+              </>
+            )
+          }
+        </div>
+        <div>
+          {
+            next && (
+              <>
+                <>
+                  <span>Next</span>
+                  <a href={`/docs/${next.id}/`}>{next.data.title}</a>
+                </>
+              </>
+            )
+          }
+        </div>
+      </nav>
+    </article>
+
+    <aside class="page-rail" aria-label="Page help">
+      <p class="eyebrow">In this article</p>
+      <ol>
+        {
+          headings
+            .filter(({ depth }) => depth === 2)
+            .map((heading) => (
+              <li>
+                <a href={`#${heading.slug}`}>{heading.text}</a>
+              </li>
+            ))
+        }
+      </ol>
+      <a href="/contact/">Contact support</a>
+    </aside>
+  </div>
+</BaseLayout>
+
+<style>
+  .docs-shell {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr) 12rem;
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: start;
+    padding-block: var(--space-7) var(--section);
+  }
+  .section-sidebar,
+  .page-rail {
+    position: sticky;
+    top: var(--space-5);
+    max-height: calc(100vh - var(--space-8));
+    overflow: auto;
+  }
+  .section-sidebar > .eyebrow,
+  .page-rail > .eyebrow {
+    color: var(--muted);
+  }
+  .section-sidebar details {
+    border-top: 1px solid var(--border);
+  }
+  .section-sidebar summary {
+    min-height: 2.75rem;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    font-size: var(--step--1);
+    font-weight: 760;
+  }
+  .section-sidebar ol,
+  .page-rail ol {
+    margin: 0;
+    padding: 0 0 var(--space-3);
+    list-style: none;
+  }
+  .section-sidebar a,
+  .page-rail a {
+    min-height: 2.75rem;
+    display: flex;
+    align-items: center;
+    color: var(--muted);
+    font-size: var(--step--1);
+    line-height: 1.3;
+    text-decoration: none;
+  }
+  .section-sidebar a[aria-current="page"] {
+    border-left: 0.2rem solid var(--accent);
+    padding-left: var(--space-3);
+    color: var(--text);
+    font-weight: 720;
+  }
+  .doc {
+    min-width: 0;
+  }
+  .doc header {
+    padding-block: var(--space-8) var(--space-5);
+  }
+  .doc h1 {
+    max-width: 14ch;
+    margin-block: var(--space-3) var(--space-4);
+    font: 550 var(--step-4) / 0.98 var(--font-editorial);
+    letter-spacing: -0.04em;
+  }
+  .description {
+    max-width: 52ch;
+    color: var(--muted);
+    font-size: var(--step-1);
+    line-height: 1.5;
+  }
+  .updated {
+    margin-top: var(--space-5);
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+  .doc > :global(.toc) {
+    display: none;
+  }
+  .page-rail li + li {
+    border-top: 1px solid var(--border);
+  }
+  .page-rail > a:last-child {
+    margin-top: var(--space-5);
+    color: var(--text);
+    font-weight: 720;
+    text-decoration: underline;
+  }
+  .quick-answers {
+    width: min(100%, var(--content));
+    margin: var(--section) auto 0;
+    border-top: 1px solid var(--border);
+    padding-top: var(--space-7);
+  }
+  .quick-answers h2 {
+    font: 560 var(--step-2) / 1.1 var(--font-editorial);
+  }
+  .quick-answers details {
+    border-top: 1px solid var(--border);
+  }
+  .quick-answers summary {
+    min-height: 3.5rem;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    font-weight: 700;
+  }
+  .quick-answers details p {
+    color: var(--muted);
+  }
+  .doc-pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-5);
+    width: min(100%, var(--content));
+    margin: var(--section) auto 0;
+    border-top: 1px solid var(--border);
+    padding-top: var(--space-5);
+  }
+  .doc-pager div:last-child {
+    text-align: right;
+  }
+  .doc-pager span {
+    display: block;
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+  .doc-pager a {
+    min-height: 2.75rem;
+    display: inline-flex;
+    align-items: center;
+    font-weight: 700;
+  }
+  @media (max-width: 64rem) {
+    .docs-shell {
+      grid-template-columns: 14rem minmax(0, 1fr);
+    }
+    .page-rail {
+      display: none;
+    }
+    .doc > :global(.toc) {
+      display: block;
+    }
+  }
+  @media (max-width: 46rem) {
+    .docs-shell {
+      grid-template-columns: 1fr;
+    }
+    .section-sidebar {
+      position: static;
+      max-height: none;
+    }
+    .section-sidebar > .eyebrow,
+    .section-sidebar details:not([open]) {
+      display: none;
+    }
+  }
+</style>

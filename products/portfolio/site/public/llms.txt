@@ -1,0 +1,11 @@
+# Stillroom
+
+Stillroom is an independent Bristol design practice working across identity, editorial, and place.
+
+Canonical home: https://stillroom.example/
+Selected work: https://stillroom.example/work/
+Practice and capabilities: https://stillroom.example/about/
+Studio notes: https://stillroom.example/articles/
+Syndication: https://stillroom.example/rss.xml
+
+Project case studies state the client type, year, Stillroom's role, process, locally controlled imagery, and an outcome without invented performance claims.

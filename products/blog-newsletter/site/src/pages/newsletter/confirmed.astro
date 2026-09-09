@@ -1,0 +1,59 @@
+---
+export const prerender = false;
+import MarketingLayout from "../../layouts/MarketingLayout.astro";
+const alreadySubscribed = Astro.url.searchParams.get("joined") === "existing";
+---
+
+<MarketingLayout
+  title="Subscription confirmed"
+  description="Your email address is stored for the Common Measure newsletter."
+>
+  <section class="section confirmation container">
+    <p class="eyebrow">
+      {alreadySubscribed ? "Already on the list" : "Subscription stored"}
+    </p><h1 class="display">
+      {
+        alreadySubscribed
+          ? "You are already among the readers."
+          : "Your place in the next issue is saved."
+      }
+    </h1><p class="lede">
+      {
+        alreadySubscribed
+          ? "We kept the original subscription and did not create a duplicate."
+          : "The address has been recorded. Sending remains the publication's next connection."
+      }
+    </p><div class="actions">
+      <a class="button" href="/newsletter/">Read three past issues</a><a
+        href="/articles/">Browse all articles →</a
+      >
+    </div>
+  </section>
+</MarketingLayout>
+<style>
+  .confirmation {
+    min-height: 68vh;
+    display: grid;
+    align-content: center;
+  }
+  h1 {
+    max-width: 12ch;
+    margin-block: var(--space-4);
+  }
+  .lede {
+    max-width: 42ch;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-5);
+    align-items: center;
+    margin-top: var(--space-6);
+  }
+  .actions > a:last-child {
+    min-height: 2.75rem;
+    display: inline-flex;
+    align-items: center;
+    font-weight: 750;
+  }
+</style>

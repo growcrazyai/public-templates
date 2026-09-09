@@ -1,0 +1,5 @@
+import { Router } from "express";
+import { validate } from "../middleware/validate.js";
+import { courseIdParamsSchema, courseSlugParamsSchema, updateCourseSchema } from "./schema.js";
+import type { CourseService } from "./service.js";
+export function createCourseRoutes(service: CourseService) { const router = Router(); router.get("/courses", async (_request, response, next) => { try { response.json({ data: await service.list() }); } catch (error) { next(error); } }); router.get("/courses/:slug", validate({ params: courseSlugParamsSchema }), async (request, response, next) => { try { response.json({ data: await service.get(String(request.params.slug)) }); } catch (error) { next(error); } }); router.patch("/courses/:id/content", validate({ params: courseIdParamsSchema, body: updateCourseSchema }), async (request, response, next) => { try { response.json({ data: await service.update(String(request.params.id), request.body) }); } catch (error) { next(error); } }); router.get("/learners", async (_request, response, next) => { try { response.json({ data: await service.learners() }); } catch (error) { next(error); } }); return router; }

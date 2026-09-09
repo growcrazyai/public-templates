@@ -1,0 +1,70 @@
+import {
+  AlertTriangle,
+  ArrowLeft,
+  CheckCircle2,
+  ChevronRight,
+  Copy,
+  FileText,
+  LayoutDashboard,
+  Menu,
+  Monitor,
+  Moon,
+  MessageSquare,
+  Notebook,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Palette,
+  Pencil,
+  Pin,
+  Plus,
+  RefreshCw,
+  RotateCcw,
+  Save,
+  Search,
+  Send,
+  Settings,
+  Square,
+  Sun,
+  Trash2,
+  X,
+  type LucideIcon,
+} from "lucide-react";
+import type { ComponentProps } from "react";
+
+const icons = {
+  alert: AlertTriangle,
+  back: ArrowLeft,
+  check: CheckCircle2,
+  chevron: ChevronRight,
+  copy: Copy,
+  dashboard: LayoutDashboard,
+  file: FileText,
+  menu: Menu,
+  message: MessageSquare,
+  monitor: Monitor,
+  moon: Moon,
+  notes: Notebook,
+  palette: Palette,
+  panelClose: PanelLeftClose,
+  panelOpen: PanelLeftOpen,
+  pencil: Pencil,
+  pin: Pin,
+  plus: Plus,
+  refresh: RefreshCw,
+  retry: RotateCcw,
+  save: Save,
+  search: Search,
+  send: Send,
+  settings: Settings,
+  stop: Square,
+  sun: Sun,
+  trash: Trash2,
+  x: X,
+} satisfies Record<string, LucideIcon>;
+
+export type IconName = keyof typeof icons;
+
+export function Icon({ name, ...props }: { name: IconName } & ComponentProps<LucideIcon>) {
+  const Glyph = icons[name];
+  return <Glyph aria-hidden="true" strokeWidth={1.8} {...props} />;
+}

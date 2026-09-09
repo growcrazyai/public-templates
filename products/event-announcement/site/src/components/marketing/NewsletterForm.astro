@@ -1,0 +1,132 @@
+---
+interface Props {
+  status?: string | null;
+}
+const { status = null } = Astro.props;
+---
+
+<section
+  class="newsletter"
+  aria-labelledby="newsletter-title"
+  data-status={status ?? "idle"}
+>
+  <div>
+    <p class="eyebrow">Arrival notes</p><h2 id="newsletter-title">
+      The useful detail, before the day.
+    </h2><p>
+      Programme, travel, and access updates. Three notes in the opening set.
+    </p>
+  </div><div>
+    <p
+      class="status newsletter-success"
+      data-kind="success"
+      role="status"
+      hidden
+    >
+      Address checked. Connect an event list before launch.
+    </p><p
+      class="status newsletter-validation-error"
+      data-kind="error"
+      role="alert"
+      hidden
+    >
+      Use a valid address and try again.
+    </p><p
+      class="status newsletter-server-error"
+      data-kind="error"
+      role="alert"
+      hidden
+    >
+      Event updates are temporarily unavailable.
+    </p><form method="post" action="/api/newsletter">
+      <label for="newsletter-email">Email address</label><div>
+        <input
+          id="newsletter-email"
+          type="email"
+          name="email"
+          autocomplete="email"
+          required
+          placeholder="reader@example.com"
+        /><button class="button" type="submit"
+          ><span data-idle>Get event updates</span><span data-submitting hidden
+            >Joining…</span
+          ></button
+        >
+      </div><label class="honeypot" aria-hidden="true"
+        >Website<input name="website" tabindex="-1" autocomplete="off" /></label
+      >
+    </form><ul class="sr-only" aria-label="Supported newsletter states">
+      <li>Idle</li><li>Submitting</li><li>Success</li><li>
+        Validation error
+      </li><li>Server error</li>
+    </ul>
+  </div>
+</section>
+<script>
+  const newsletter = document.querySelector<HTMLElement>(".newsletter");
+  if (newsletter) {
+    const state =
+      new URL(location.href).searchParams.get("newsletter") ??
+      newsletter.dataset.status ??
+      "idle";
+    newsletter.dataset.status = state;
+    newsletter
+      .querySelector<HTMLElement>(`.${CSS.escape(state)}`)
+      ?.removeAttribute("hidden");
+    newsletter.querySelector("form")?.addEventListener("submit", () => {
+      newsletter.dataset.status = "submitting";
+      newsletter
+        .querySelector<HTMLElement>("[data-idle]")
+        ?.setAttribute("hidden", "");
+      newsletter
+        .querySelector<HTMLElement>("[data-submitting]")
+        ?.removeAttribute("hidden");
+    });
+  }
+</script>
+<style>
+  .newsletter {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-7);
+    padding: clamp(2rem, 5vw, 4.5rem);
+    background: var(--surface);
+  }
+  h2 {
+    max-width: 12ch;
+    font: 580 var(--step-2)/1.1 var(--font-editorial);
+  }
+  p {
+    color: var(--muted);
+  }
+  form > label:first-child {
+    display: block;
+    margin-bottom: var(--space-2);
+    font-size: var(--step--1);
+    font-weight: 700;
+  }
+  form > div {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--space-2);
+  }
+  input {
+    min-height: 2.75rem;
+    border: 1px solid var(--border);
+    background: var(--surface-raised);
+    color: var(--text);
+    padding: var(--space-3);
+  }
+  .honeypot {
+    position: absolute;
+    left: -10000px;
+  }
+  @media (max-width: 44rem) {
+    .newsletter {
+      grid-template-columns: 1fr;
+    }
+    form > div {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

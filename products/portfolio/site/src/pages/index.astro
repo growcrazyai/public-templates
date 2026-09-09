@@ -1,0 +1,268 @@
+---
+export const prerender = true;
+import { getFeaturedProjects } from "../content-source";
+import ResponsiveImage from "../components/ResponsiveImage.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+const projects = await getFeaturedProjects();
+---
+
+<BaseLayout>
+  <>
+    <section class="intro container">
+      <p class="eyebrow">Stillroom / Independent design practice</p>
+      <h1>Identity and image<br />for places with a pulse.</h1>
+      <div class="intro-foot">
+        <p>
+          We shape identities, publications, and spaces for cultural teams,
+          public places, and independent makers.
+        </p>
+        <a href="/contact/">Start a project <span aria-hidden="true">↗</span></a
+        >
+      </div>
+    </section>
+
+    <section class="work container" aria-labelledby="selected-title">
+      <div class="section-head">
+        <p class="eyebrow">Selected work / 2023–26</p>
+        <h2 id="selected-title">Work made to hold up in use.</h2>
+      </div>
+      <div class="work-grid">
+        {
+          projects.map((project, index) => (
+            <article class:list={["project", `project-${index + 1}`]}>
+              <a href={`/work/${project.id}/`}>
+                <div class="image-wrap">
+                  <ResponsiveImage
+                    src={project.data.cover}
+                    alt={project.data.coverAlt}
+                    ratio={project.data.coverRatio}
+                    priority={index < 2}
+                  />
+                  <span class="view">View case study</span>
+                </div>
+                <div class="project-meta">
+                  <h3>{project.data.title}</h3>
+                  <p>{project.data.clientType}</p>
+                  <p>{project.data.year}</p>
+                </div>
+              </a>
+            </article>
+          ))
+        }
+      </div>
+      <a class="all-work" href="/work/"
+        >All eight projects <span aria-hidden="true">→</span></a
+      >
+    </section>
+
+    <section class="practice">
+      <div class="practice-inner container">
+        <p class="eyebrow">The practice</p>
+        <p class="statement">
+          Stillroom is a small Bristol studio for work that has to be seen,
+          understood, and used. We stay close from first question to final file.
+        </p>
+        <div class="practice-links">
+          <a href="/about/">How we work →</a>
+          <a href="/articles/">Studio notes →</a>
+        </div>
+      </div>
+    </section>
+  </>
+</BaseLayout>
+
+<style>
+  .intro {
+    padding-block: clamp(5rem, 13vw, 11rem) var(--space-9);
+  }
+  .intro h1 {
+    max-width: 13ch;
+    margin: var(--space-4) 0 var(--space-8);
+    font: 520 clamp(3.6rem, 9.5vw, 9.5rem) / 0.82 var(--font-editorial);
+    letter-spacing: -0.065em;
+  }
+  .intro-foot {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--space-6);
+    align-items: end;
+    margin-left: min(22vw, 18rem);
+  }
+  .intro-foot p {
+    max-width: 43ch;
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--step-1);
+    line-height: 1.45;
+  }
+  .intro-foot a,
+  .all-work,
+  .practice-links a {
+    min-height: 2.75rem;
+    display: inline-flex;
+    align-items: center;
+    font-weight: 700;
+  }
+  .work {
+    padding-block: var(--section);
+    border-top: 1px solid var(--border);
+  }
+  .section-head {
+    display: grid;
+    grid-template-columns: 0.55fr 1.45fr;
+    gap: var(--space-7);
+    margin-bottom: var(--space-8);
+  }
+  .section-head h2 {
+    max-width: 13ch;
+    margin: 0;
+    font: 520 var(--step-3) / 1.02 var(--font-editorial);
+    letter-spacing: -0.035em;
+  }
+  .work-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: var(--space-8) var(--space-5);
+  }
+  .project {
+    grid-column: span 6;
+  }
+  .project-1,
+  .project-4 {
+    grid-column: span 8;
+  }
+  .project-2,
+  .project-3 {
+    grid-column: span 4;
+  }
+  .project-5 {
+    grid-column: 2 / span 4;
+  }
+  .project-6 {
+    grid-column: 7 / span 6;
+  }
+  .project a {
+    display: block;
+    text-decoration: none;
+  }
+  .image-wrap {
+    position: relative;
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .image-wrap :global(img) {
+    width: 100%;
+    transition: transform var(--duration-base) ease;
+  }
+  .view {
+    position: absolute;
+    right: var(--space-3);
+    bottom: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    background: var(--canvas);
+    font-size: var(--step--1);
+    font-weight: 700;
+    opacity: 0;
+    transform: translateY(var(--space-2));
+    transition:
+      opacity var(--duration-fast),
+      transform var(--duration-fast);
+  }
+  .project a:hover .view,
+  .project a:focus-visible .view {
+    opacity: 1;
+    transform: none;
+  }
+  .project a:hover :global(img) {
+    transform: scale(1.015);
+  }
+  .project-meta {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: var(--space-4);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--border);
+  }
+  .project-meta h3,
+  .project-meta p {
+    margin: 0;
+    font-size: var(--step--1);
+  }
+  .project-meta h3 {
+    font-weight: 760;
+  }
+  .project-meta p {
+    color: var(--muted);
+  }
+  .all-work {
+    margin-top: var(--space-8);
+  }
+  .practice {
+    margin-top: var(--section);
+    padding-block: var(--section);
+    background: var(--text);
+    color: var(--canvas);
+  }
+  .practice-inner {
+    display: grid;
+    grid-template-columns: 0.45fr 1.3fr 0.45fr;
+    gap: var(--space-7);
+  }
+  .statement {
+    margin: 0;
+    font: 450 var(--step-3) / 1.12 var(--font-editorial);
+    letter-spacing: -0.025em;
+  }
+  .practice-links {
+    display: grid;
+    align-content: end;
+  }
+  @media (max-width: 52rem) {
+    .intro-foot {
+      margin-left: 0;
+    }
+    .work-grid {
+      gap-block: var(--space-7);
+    }
+    .project,
+    .project-1,
+    .project-2,
+    .project-3,
+    .project-4,
+    .project-5,
+    .project-6 {
+      grid-column: span 6;
+    }
+    .practice-inner {
+      grid-template-columns: 1fr 2fr;
+    }
+    .practice-links {
+      grid-column: 2;
+    }
+  }
+  @media (max-width: 38rem) {
+    .intro {
+      padding-block: var(--space-8) var(--space-9);
+    }
+    .intro h1 {
+      font-size: clamp(3.25rem, 17vw, 5rem);
+    }
+    .intro-foot,
+    .section-head,
+    .practice-inner {
+      grid-template-columns: 1fr;
+    }
+    .work-grid {
+      display: block;
+    }
+    .project + .project {
+      margin-top: var(--space-7);
+    }
+    .practice-links {
+      grid-column: auto;
+    }
+    .view {
+      display: none;
+    }
+  }
+</style>

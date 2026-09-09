@@ -1,0 +1,46 @@
+---
+export const prerender = true;
+import { getArticlesByTopic, getTopics } from "../../content-source";
+import ArticleGrid from "../../components/content/ArticleGrid.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import MarketingLayout from "../../layouts/MarketingLayout.astro";
+
+export async function getStaticPaths() {
+  return (await getTopics()).map((topic) => ({
+    params: { topic: topic.id },
+    props: { topic },
+  }));
+}
+const { topic } = Astro.props;
+const articles = await getArticlesByTopic(topic.id);
+---
+
+<MarketingLayout title={topic.data.title} description={topic.data.description}>
+  <header class="section topic-head container" data-accent={topic.data.accent}>
+    <Breadcrumbs
+      items={[
+        { label: "Home", href: "/" },
+        { label: "Insights", href: "/articles/" },
+        { label: topic.data.title },
+      ]}
+    /><p class="eyebrow">Topic</p><h1 class="display">{topic.data.title}</h1><p
+      class="lede"
+    >
+      {topic.data.description}
+    </p>
+  </header>
+  <section class="section container">
+    <ArticleGrid articles={articles} />
+  </section>
+</MarketingLayout>
+<style>
+  .topic-head {
+    border-bottom: 0.5rem solid var(--accent);
+  }
+  .eyebrow {
+    margin-top: var(--space-8);
+  }
+  h1 {
+    margin-block: var(--space-4);
+  }
+</style>

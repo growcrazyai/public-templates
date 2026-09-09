@@ -1,0 +1,28 @@
+---
+export const prerender = true;
+import MarketingLayout from "../layouts/MarketingLayout.astro";
+---
+
+<MarketingLayout
+  title="Temporary interruption"
+  description="Cairn Help is temporarily unavailable."
+  ><section class="section error container">
+    <p class="eyebrow">500 · Signal interrupted</p><h1 class="display">
+      The line went quiet.
+    </h1><p class="lede">
+      The interruption is temporary. Return to the archive or try this route
+      again shortly.
+    </p><a class="button" href="/articles/">Read the archive</a>
+  </section></MarketingLayout
+>
+<style>
+  .error {
+    min-height: 65vh;
+  }
+  h1 {
+    margin-block: var(--space-5);
+  }
+  a {
+    margin-top: var(--space-6);
+  }
+</style>

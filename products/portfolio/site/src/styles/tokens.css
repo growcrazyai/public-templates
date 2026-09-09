@@ -1,0 +1,66 @@
+:root {
+  color-scheme: light;
+  --ink-0: oklch(99% 0.008 85);
+  --ink-1: oklch(95% 0.014 85);
+  --ink-2: oklch(87% 0.022 85);
+  --ink-7: oklch(32% 0.035 150);
+  --ink-9: oklch(20% 0.035 150);
+  --moss-5: oklch(54% 0.075 150);
+  --moss-7: oklch(38% 0.075 150);
+  --clay-6: oklch(59% 0.16 38);
+  --river-6: oklch(55% 0.075 220);
+  --canvas: var(--ink-0);
+  --surface: var(--ink-1);
+  --surface-raised: oklch(100% 0 0);
+  --text: var(--ink-9);
+  --muted: oklch(46% 0.025 150);
+  --border: var(--ink-2);
+  --accent: oklch(54% 0.16 38);
+  --accent-strong: oklch(48% 0.16 38);
+  --focus: var(--river-6);
+  --success: oklch(46% 0.11 150);
+  --error: oklch(49% 0.18 28);
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+  --gutter: clamp(1rem, 4vw, 3.5rem);
+  --section: clamp(4.5rem, 9vw, 8rem);
+  --stack: clamp(1.5rem, 3vw, 2.5rem);
+  --container: 78rem;
+  --content: 48rem;
+  --narrow: 36rem;
+  --font-ui: "Inter Variable", Inter, system-ui, sans-serif;
+  --font-editorial: "Source Serif 4 Variable", Georgia, serif;
+  --step--1: clamp(0.78rem, 0.75rem + 0.12vw, 0.86rem);
+  --step-0: clamp(0.98rem, 0.92rem + 0.18vw, 1.08rem);
+  --step-1: clamp(1.2rem, 1.05rem + 0.5vw, 1.5rem);
+  --step-2: clamp(1.55rem, 1.25rem + 1vw, 2.15rem);
+  --step-3: clamp(2.1rem, 1.55rem + 2vw, 3.4rem);
+  --step-4: clamp(3rem, 2rem + 4vw, 5.8rem);
+  --prose-size: clamp(1.05rem, 1rem + 0.2vw, 1.18rem);
+  --radius-sm: 0.2rem;
+  --radius-md: 0.45rem;
+  --duration-fast: 140ms;
+  --duration-base: 240ms;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: oklch(18% 0.025 150);
+  --surface: oklch(22% 0.03 150);
+  --surface-raised: oklch(26% 0.035 150);
+  --text: oklch(93% 0.015 85);
+  --muted: oklch(73% 0.025 110);
+  --border: oklch(35% 0.035 150);
+  --accent: oklch(68% 0.15 42);
+  --accent-strong: oklch(77% 0.12 55);
+  --focus: oklch(74% 0.11 220);
+  --success: oklch(70% 0.1 150);
+  --error: oklch(72% 0.15 28);
+}

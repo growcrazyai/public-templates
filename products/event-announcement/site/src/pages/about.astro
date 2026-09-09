@@ -1,0 +1,128 @@
+---
+export const prerender = true;
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import ResponsiveImage from "../components/ResponsiveImage.astro";
+import MarketingLayout from "../layouts/MarketingLayout.astro";
+import tableImage from "../assets/editorial/shared-table.png";
+---
+
+<MarketingLayout
+  title="Organiser"
+  description="Who makes Lattice Day, why the conference exists, and how its programme choices are made."
+>
+  <section class="section about-head container">
+    <div>
+      <Breadcrumbs
+        items={[{ label: "Home", href: "/" }, { label: "Organiser" }]}
+      />
+      <p class="eyebrow">The organiser</p>
+      <h1 class="display">Built for an honest exchange of working methods.</h1>
+    </div>
+    <p class="lede">
+      Lattice Day is organised by Common Practice, a small Glasgow programme
+      team that makes workshops, field exchanges, and public conversations for
+      people responsible for shared services.
+    </p>
+  </section>
+  <section class="surface section">
+    <div class="purpose container">
+      <ResponsiveImage
+        src={tableImage}
+        alt="Distinct clay forms gathered around one long shared table"
+        ratio="wide"
+      />
+      <div>
+        <p class="eyebrow">Why this day exists</p>
+        <h2 class="section-title">
+          Finished case studies hide the decisions people need to compare.
+        </h2>
+        <p>
+          The programme asks speakers to bring constraints, wrong turns, and
+          unresolved edges alongside the useful result. Sessions leave time for
+          participants to test those methods against their own work.
+        </p>
+      </div>
+    </div>
+  </section>
+  <section class="section principles container">
+    <h2 class="section-title">Three programme rules</h2>
+    <ol>
+      <li>
+        <strong>One shared track.</strong><p>
+          The room follows the same argument and can build on it together.
+        </p>
+      </li>
+      <li>
+        <strong>Specific over polished.</strong><p>
+          Methods, artefacts, and constraints matter more than a perfect project
+          story.
+        </p>
+      </li>
+      <li>
+        <strong>A move to take back.</strong><p>
+          Every person leaves with one action, one ally, and a date to review
+          it.
+        </p>
+      </li>
+    </ol>
+  </section>
+  <section class="closing container">
+    <p class="eyebrow">Common Practice</p>
+    <p class="lede">
+      Programme questions: <a href="mailto:hello@latticeday.example"
+        >hello@latticeday.example</a
+      >
+    </p>
+    <a class="button" href="/#rsvp">RSVP for Lattice Day</a>
+  </section>
+</MarketingLayout>
+
+<style>
+  .about-head,
+  .purpose,
+  .principles,
+  .closing {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: var(--space-8);
+    align-items: end;
+  }
+  .about-head .eyebrow {
+    margin-top: var(--space-8);
+  }
+  .about-head h1 {
+    max-width: 12ch;
+  }
+  .purpose {
+    grid-template-columns: 0.9fr 1.1fr;
+    align-items: center;
+  }
+  .purpose h2 {
+    margin-block: var(--space-4);
+  }
+  .principles ol {
+    display: grid;
+    gap: var(--space-5);
+    margin: 0;
+    list-style: decimal-leading-zero;
+  }
+  .principles li {
+    padding-left: var(--space-3);
+  }
+  .principles li p {
+    color: var(--muted);
+  }
+  .closing {
+    grid-template-columns: 0.5fr 1fr auto;
+    padding-block: var(--section);
+    border-top: 1px solid var(--border);
+  }
+  @media (max-width: 48rem) {
+    .about-head,
+    .purpose,
+    .principles,
+    .closing {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

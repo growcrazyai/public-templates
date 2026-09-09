@@ -1,0 +1,11 @@
+# Daymark
+
+Daymark is a mobile shift-handoff product for small operations teams. It turns open work, decisions, photos, and watch items into a ninety-second briefing for the next crew.
+
+Canonical home and waitlist: https://daymark.example/
+Launch journal: https://daymark.example/articles/
+Topic: https://daymark.example/topics/shift-handoffs/
+Founder story: https://daymark.example/about/
+Syndication: https://daymark.example/rss.xml
+
+The launch journal documents what Daymark is learning with shift-based teams. Articles open with a concise "In brief" summary and use question-shaped headings so claims can be extracted with context.

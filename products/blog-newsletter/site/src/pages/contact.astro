@@ -1,0 +1,72 @@
+---
+export const prerender = false;
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import ContactForm from "../components/ContactForm.astro";
+import MarketingLayout from "../layouts/MarketingLayout.astro";
+const status = Astro.url.searchParams.get("status");
+const errors = Astro.url.searchParams.getAll("error");
+---
+
+<MarketingLayout
+  title="Contact Common Measure"
+  description="Send Common Measure a reader letter, correction, place to visit, or practical subject to report."
+>
+  <section class="section contact-grid container">
+    <div>
+      <Breadcrumbs
+        items={[{ label: "Home", href: "/" }, { label: "Contact" }]}
+      /><p class="eyebrow">Reader letters</p><h1 class="display">
+        Point us toward something ordinary.
+      </h1><p class="lede">
+        Send a correction, a place we should visit, or an object whose everyday
+        use deserves a closer account. Specific details make the best start.
+      </p><dl>
+        <div>
+          <dt>Email</dt><dd>
+            <a href="mailto:letters@commonmeasure.example"
+              >letters@commonmeasure.example</a
+            >
+          </dd>
+        </div><div>
+          <dt>Good starting material</dt><dd>
+            A street corner, shared room, familiar tool, or repeated routine
+            that works differently from the official account.
+          </dd>
+        </div>
+      </dl>
+    </div><ContactForm status={status} errors={errors} />
+  </section>
+</MarketingLayout>
+<style>
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 0.85fr 1.15fr;
+    gap: clamp(3rem, 9vw, 9rem);
+  }
+  .eyebrow {
+    margin-top: var(--space-8);
+  }
+  h1 {
+    max-width: 10ch;
+  }
+  dl {
+    margin-top: var(--space-7);
+  }
+  dl div {
+    padding-block: var(--space-4);
+    border-top: 1px solid var(--border);
+  }
+  dt {
+    font-size: var(--step--1);
+    font-weight: 750;
+  }
+  dd {
+    margin: var(--space-2) 0 0;
+    color: var(--muted);
+  }
+  @media (max-width: 50rem) {
+    .contact-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

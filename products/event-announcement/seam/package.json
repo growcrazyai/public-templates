@@ -1,0 +1,17 @@
+{
+  "name": "content-site-seam",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=24.20.0"
+  },
+  "scripts": {
+    "test": "node --test --test-concurrency=1 tests/*.test.ts"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.13.0",
+    "playwright": "1.62.1"
+  }
+}

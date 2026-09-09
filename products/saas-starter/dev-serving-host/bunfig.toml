@@ -1,0 +1,2 @@
+[test]
+preload = ["./src/__test-preload-pulumi.ts"]

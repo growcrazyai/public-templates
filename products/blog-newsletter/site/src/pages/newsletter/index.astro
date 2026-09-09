@@ -1,0 +1,119 @@
+---
+export const prerender = true;
+import { getArticles, getIssues } from "../../content-source";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import NewsletterForm from "../../components/marketing/NewsletterForm.astro";
+import MarketingLayout from "../../layouts/MarketingLayout.astro";
+import { articleUrl } from "../../lib/urls";
+
+const issues = await getIssues();
+const articles = await getArticles();
+const byId = new Map(articles.map((article) => [article.id, article]));
+---
+
+<MarketingLayout
+  title="Newsletter issues"
+  description="Browse three past Common Measure letters and subscribe to receive the next edited issue."
+>
+  <header class="section issue-head container">
+    <div>
+      <Breadcrumbs
+        items={[{ label: "Home", href: "/" }, { label: "Newsletter" }]}
+      /><p class="eyebrow">The fortnightly letter</p><h1 class="display">
+        One issue. Three close readings.
+      </h1>
+    </div><p class="lede">
+      Each letter brings together a place, a tool, and a practical way of
+      looking. Read the complete archive below.
+    </p>
+  </header>
+  <section class="issues container" aria-label="Past newsletter issues">
+    {
+      issues.map((issue) => (
+        <article>
+          <p class="issue-number">
+            Issue {String(issue.data.number).padStart(2, "0")} ·{" "}
+            <time datetime={issue.data.publishedAt.toISOString()}>
+              {issue.data.publishedAt.toLocaleDateString("en-US", {
+                month: "long",
+                day: "numeric",
+                year: "numeric",
+                timeZone: "UTC",
+              })}
+            </time>
+          </p>
+          <div>
+            <h2>{issue.data.title}</h2>
+            <p>{issue.data.description}</p>
+          </div>
+          <ol>
+            {issue.data.articles.map((id) => {
+              const article = byId.get(id);
+              return article ? (
+                <li>
+                  <a href={articleUrl(article.id)}>{article.data.title}</a>
+                </li>
+              ) : null;
+            })}
+          </ol>
+        </article>
+      ))
+    }
+  </section>
+  <div class="newsletter-wrap container"><NewsletterForm /></div>
+</MarketingLayout>
+<style>
+  .issue-head {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: var(--space-8);
+    align-items: end;
+  }
+  .issue-head .eyebrow {
+    margin-top: var(--space-8);
+  }
+  h1 {
+    max-width: 11ch;
+  }
+  .issues {
+    padding-bottom: var(--section);
+  }
+  article {
+    display: grid;
+    grid-template-columns: 0.55fr 1fr 1fr;
+    gap: var(--space-6);
+    padding-block: var(--space-7);
+    border-top: 1px solid var(--border);
+  }
+  .issue-number {
+    color: var(--accent-strong);
+    font-size: var(--step--1);
+    font-weight: 750;
+  }
+  h2 {
+    margin: 0;
+    font: 560 var(--step-3) / 1 var(--font-editorial);
+  }
+  article div p,
+  ol {
+    color: var(--muted);
+  }
+  ol {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+  }
+  ol a {
+    color: var(--text);
+    font-weight: 650;
+  }
+  .newsletter-wrap {
+    padding-bottom: var(--section);
+  }
+  @media (max-width: 50rem) {
+    .issue-head,
+    article {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

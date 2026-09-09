@@ -1,0 +1,13 @@
+# Common Measure
+
+Common Measure is an independent fortnightly publication about ordinary places, useful tools, and shared routines.
+
+Canonical home: https://commonmeasure.example/
+Article archive: https://commonmeasure.example/articles/
+Newsletter issues: https://commonmeasure.example/newsletter/
+Authors: /authors/mara-vale/, /authors/ilan-osei/
+Topics: /topics/observation/, /topics/practice/, /topics/stewardship/, /topics/places/
+Global syndication: https://commonmeasure.example/rss.xml
+Each topic also publishes RSS at /topics/{topic}/rss.xml.
+
+Articles open with a concise "In brief" summary and use question-shaped headings so their claims can be extracted with context.

@@ -1,0 +1,2426 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Course learning exemplar API",
+    "version": "1.0.0",
+    "description": "Versionless notes and course-learning interface with enrollment and progress."
+  },
+  "components": {
+    "schemas": {
+      "Note": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 24,
+            "maxLength": 24
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "pinned": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "body",
+          "pinned",
+          "createdAt",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "PageInfo": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "hasNext": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "page",
+          "pageSize",
+          "total",
+          "hasNext"
+        ],
+        "additionalProperties": false
+      },
+      "NoteEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Note"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "NoteCollectionEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Note"
+            }
+          },
+          "pageInfo": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
+        },
+        "required": [
+          "data",
+          "pageInfo"
+        ],
+        "additionalProperties": false
+      },
+      "ErrorEnvelope": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "fields": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "requestId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "requestId"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false
+      },
+      "Course": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "beginner",
+              "intermediate",
+              "advanced"
+            ]
+          },
+          "durationMinutes": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "published": {
+            "type": "boolean"
+          },
+          "modules": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "lessons": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "slug": {
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "summary": {
+                        "type": "string"
+                      },
+                      "body": {
+                        "type": "string"
+                      },
+                      "durationMinutes": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "slug",
+                      "title",
+                      "summary",
+                      "body",
+                      "durationMinutes"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 1
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "lessons"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "summary",
+          "level",
+          "durationMinutes",
+          "published",
+          "modules",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "Learner": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "initials": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "email",
+          "initials",
+          "color"
+        ],
+        "additionalProperties": false
+      },
+      "Enrollment": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "courseId": {
+            "type": "string"
+          },
+          "learnerId": {
+            "type": "string"
+          },
+          "enrolledAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "courseId",
+          "learnerId",
+          "enrolledAt"
+        ],
+        "additionalProperties": false
+      },
+      "CourseProgress": {
+        "type": "object",
+        "properties": {
+          "enrollmentId": {
+            "type": "string"
+          },
+          "completedLessonIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "learnerId": {
+            "type": "string"
+          },
+          "courseId": {
+            "type": "string"
+          },
+          "completedCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "totalLessons": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "percent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "enrollmentId",
+          "completedLessonIds",
+          "updatedAt",
+          "learnerId",
+          "courseId",
+          "completedCount",
+          "totalLessons",
+          "percent"
+        ],
+        "additionalProperties": false
+      },
+      "CourseEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Course"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "CourseCollectionEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Course"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "LearnerCollectionEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Learner"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "EnrollmentEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Enrollment"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "EnrollmentCollectionEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Enrollment"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "CourseProgressEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/CourseProgress"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "CourseProgressCollectionEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CourseProgress"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "parameters": {}
+  },
+  "paths": {
+    "/api/notes": {
+      "get": {
+        "summary": "List notes",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "default": ""
+            },
+            "required": false,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "updated-desc",
+                "updated-asc",
+                "title-asc",
+                "title-desc"
+              ],
+              "default": "updated-desc"
+            },
+            "required": false,
+            "name": "sort",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of notes.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": [
+                    {
+                      "id": "65a000000000000000000001",
+                      "title": "Release checklist",
+                      "body": "Confirm the migration, publish the release notes, and watch readiness after deploy.",
+                      "pinned": true,
+                      "createdAt": "2026-08-31T09:00:00.000Z",
+                      "updatedAt": "2026-09-03T08:45:00.000Z"
+                    }
+                  ],
+                  "pageInfo": {
+                    "page": 1,
+                    "pageSize": 10,
+                    "total": 18,
+                    "hasNext": true
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/NoteCollectionEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The query is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a note",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "body": {
+                    "type": "string",
+                    "maxLength": 10000,
+                    "default": ""
+                  },
+                  "pinned": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "required": [
+                  "title"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The created note.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "id": "65a000000000000000000001",
+                    "title": "Release checklist",
+                    "body": "Confirm the migration, publish the release notes, and watch readiness after deploy.",
+                    "pinned": true,
+                    "createdAt": "2026-08-31T09:00:00.000Z",
+                    "updatedAt": "2026-09-03T08:45:00.000Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/NoteEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/courses": {
+      "get": {
+        "summary": "List published courses",
+        "responses": {
+          "200": {
+            "description": "The course catalog.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": [
+                    {
+                      "id": "77d000000000000000000001",
+                      "slug": "facilitate-decision-ready-meetings",
+                      "title": "Facilitate decision-ready meetings",
+                      "summary": "Design and lead meetings that produce a clear decision, owned actions, and a durable record.",
+                      "level": "intermediate",
+                      "durationMinutes": 142,
+                      "published": true,
+                      "modules": [
+                        {
+                          "id": "77b000000000000000000001",
+                          "title": "Frame the decision",
+                          "lessons": [
+                            {
+                              "id": "77c000000000000000000001",
+                              "slug": "name-the-decision",
+                              "title": "Name the decision",
+                              "summary": "Turn a broad topic into a decision someone can make.",
+                              "body": "A useful meeting begins with a decision statement, not a topic label. Name the actor, the choice, and the deadline in one line. If the sentence cannot be answered, narrow it until the group knows what done means.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                              "durationMinutes": 8
+                            },
+                            {
+                              "id": "77c000000000000000000002",
+                              "slug": "choose-the-decision-owner",
+                              "title": "Choose the decision owner",
+                              "summary": "Separate advice from final accountability.",
+                              "body": "The decision owner listens to the room and accepts the consequence of the call. State that role before invitations go out. Contributors can then prepare evidence without mistaking attendance for shared veto power.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                              "durationMinutes": 8
+                            },
+                            {
+                              "id": "77c000000000000000000003",
+                              "slug": "set-evidence-thresholds",
+                              "title": "Set evidence thresholds",
+                              "summary": "Agree on what must be known before the room meets.",
+                              "body": "List the two or three facts that could materially change the choice. Give each fact a source and a cutoff time. Everything else belongs in background reading or a later investigation, not in the live decision window.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                              "durationMinutes": 8
+                            },
+                            {
+                              "id": "77c000000000000000000004",
+                              "slug": "write-the-invitation",
+                              "title": "Write the invitation",
+                              "summary": "Make preparation and expected output explicit.",
+                              "body": "Lead with the decision sentence, owner, and end time. Then assign preparation by name and link only the source material needed for the call. A recipient should know why they are present before opening the calendar event.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                              "durationMinutes": 8
+                            }
+                          ]
+                        },
+                        {
+                          "id": "77b000000000000000000002",
+                          "title": "Shape the room",
+                          "lessons": [
+                            {
+                              "id": "77c000000000000000000005",
+                              "slug": "invite-by-contribution",
+                              "title": "Invite by contribution",
+                              "summary": "Build the smallest group that contains the needed evidence.",
+                              "body": "For each attendee, finish the phrase: this person is here to provide. Remove observers who have no named contribution and offer them the written outcome instead. A smaller room gives every voice a clear reason to speak.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                              "durationMinutes": 8
+                            },
+                            {
+                              "id": "77c000000000000000000006",
+                              "slug": "design-the-agenda-backwards",
+                              "title": "Design the agenda backwards",
+                              "summary": "Allocate time from the required decision back to context.",
+                              "body": "Reserve the final third for options, objections, and the explicit call. Place evidence before debate and keep status updates outside the session. Backward planning protects the decision from being crowded out by presentation.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                              "durationMinutes": 8
+                            },
+                            {
+                              "id": "77c000000000000000000007",
+                              "slug": "surface-disagreement-early",
+                              "title": "Surface disagreement early",
+                              "summary": "Collect objections before positions harden in the room.",
+                              "body": "Ask contributors to submit the strongest risk or counterexample with their preparation. Cluster repeated objections and put the material ones near the start. People engage more honestly when disagreement is expected rather than treated as disruption.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                              "durationMinutes": 8
+                            },
+                            {
+                              "id": "77c000000000000000000008",
+                              "slug": "prepare-the-decision-record",
+                              "title": "Prepare the decision record",
+                              "summary": "Open a durable record before discussion begins.",
+                              "body": "Create headings for context, options, evidence, decision, owner, and review date. Share the record on screen and write into it as the room converges. The artifact becomes the meeting's output, not a reconstruction made hours later.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                              "durationMinutes": 8
+                            }
+                          ]
+                        },
+                        {
+                          "id": "77b000000000000000000003",
+                          "title": "Facilitate the choice",
+                          "lessons": [
+                            {
+                              "id": "77c000000000000000000009",
+                              "slug": "open-with-the-contract",
+                              "title": "Open with the contract",
+                              "summary": "Restate the purpose, roles, and time boundary.",
+                              "body": "Use the first minute to name the decision, owner, contributors, and scheduled finish. Confirm whether any new constraint changes the contract. This short reset prevents the room from drifting toward a different problem.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                              "durationMinutes": 8
+                            },
+                            {
+                              "id": "77c00000000000000000000a",
+                              "slug": "move-from-facts-to-options",
+                              "title": "Move from facts to options",
+                              "summary": "Keep evidence review distinct from advocacy.",
+                              "body": "First ask what the evidence says and where confidence is weak. Only then compare options against the agreed thresholds. Separating these moves makes it easier to challenge an interpretation without turning the exchange into a contest of preferences.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                              "durationMinutes": 8
+                            },
+                            {
+                              "id": "77c00000000000000000000b",
+                              "slug": "test-the-leading-option",
+                              "title": "Test the leading option",
+                              "summary": "Invite the strongest practical objection before deciding.",
+                              "body": "Ask one contributor to argue why the leading option could fail and another to name the earliest warning signal. Resolve only objections that change the choice. Record the rest as monitored risks with an owner.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                              "durationMinutes": 8
+                            },
+                            {
+                              "id": "77c00000000000000000000c",
+                              "slug": "call-the-decision",
+                              "title": "Call the decision",
+                              "summary": "Make the owner state the choice and immediate consequence.",
+                              "body": "The owner should say the selected option, why it cleared the threshold, and what begins next. If the call is deferred, name the missing evidence, its owner, and a new deadline. Ambiguous endings create invisible rework.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                              "durationMinutes": 8
+                            }
+                          ]
+                        },
+                        {
+                          "id": "77b000000000000000000004",
+                          "title": "Close the loop",
+                          "lessons": [
+                            {
+                              "id": "77c00000000000000000000d",
+                              "slug": "assign-the-first-actions",
+                              "title": "Assign the first actions",
+                              "summary": "Translate the decision into named, dated work.",
+                              "body": "Capture only the first actions needed to make the decision real. Each action gets one owner and a date, even when several people contribute. Read the assignments aloud so silence cannot be mistaken for commitment.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                              "durationMinutes": 8
+                            },
+                            {
+                              "id": "77c00000000000000000000e",
+                              "slug": "publish-the-record",
+                              "title": "Publish the record",
+                              "summary": "Send a concise outcome to attendees and affected colleagues.",
+                              "body": "Within the working day, publish the decision sentence, rationale, material risks, and first actions. Link the complete record for detail. People who did not attend should be able to act without requesting a second meeting.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                              "durationMinutes": 8
+                            },
+                            {
+                              "id": "77c00000000000000000000f",
+                              "slug": "set-a-review-trigger",
+                              "title": "Set a review trigger",
+                              "summary": "Choose when evidence should reopen the decision.",
+                              "body": "Use a date, metric threshold, or external event as the review trigger. Avoid vague promises to revisit later. A visible trigger lets the team commit now while preserving a rational path for changing course.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                              "durationMinutes": 8
+                            },
+                            {
+                              "id": "77c000000000000000000010",
+                              "slug": "improve-the-next-meeting",
+                              "title": "Improve the next meeting",
+                              "summary": "Use one observable signal to refine the process.",
+                              "body": "Ask whether the decision was clear, whether the right evidence arrived, and whether every attendee contributed. Choose one adjustment for the next session rather than collecting a long retrospective list that nobody applies.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                              "durationMinutes": 8
+                            }
+                          ]
+                        }
+                      ],
+                      "updatedAt": "2026-09-02T10:00:00.000Z"
+                    },
+                    {
+                      "id": "77d000000000000000000002",
+                      "slug": "feedback-people-can-use",
+                      "title": "Feedback people can use",
+                      "summary": "Prepare evidence-based feedback, hold a candid conversation, and agree a useful follow-up.",
+                      "level": "beginner",
+                      "durationMinutes": 54,
+                      "published": true,
+                      "modules": [
+                        {
+                          "id": "77b000000000000000000005",
+                          "title": "Prepare useful feedback",
+                          "lessons": [
+                            {
+                              "id": "77c000000000000000000011",
+                              "slug": "describe-the-observed-work",
+                              "title": "Describe the observed work",
+                              "summary": "Start from evidence rather than character.",
+                              "body": "Quote the artifact, action, or result you observed and locate it in time. Neutral description gives both people the same starting point before interpretation.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                              "durationMinutes": 8
+                            },
+                            {
+                              "id": "77c000000000000000000012",
+                              "slug": "explain-the-effect",
+                              "title": "Explain the effect",
+                              "summary": "Connect the observation to a concrete consequence.",
+                              "body": "Name who or what was affected and how. Keep the chain short enough that the recipient can verify it, then distinguish known impact from your assumption.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                              "durationMinutes": 8
+                            },
+                            {
+                              "id": "77c000000000000000000013",
+                              "slug": "make-a-workable-request",
+                              "title": "Make a workable request",
+                              "summary": "Ask for a specific next behavior.",
+                              "body": "A useful request describes an action the person can take in a recognizable situation. Invite their view and agree how both of you will notice progress.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                              "durationMinutes": 8
+                            }
+                          ]
+                        },
+                        {
+                          "id": "77b000000000000000000006",
+                          "title": "Hold the conversation",
+                          "lessons": [
+                            {
+                              "id": "77c000000000000000000014",
+                              "slug": "open-with-intent",
+                              "title": "Open with intent",
+                              "summary": "State why the conversation matters.",
+                              "body": "Name the shared outcome you want to protect and ask whether now is a workable moment. Clear intent reduces the need to guess at hidden judgment.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                              "durationMinutes": 8
+                            },
+                            {
+                              "id": "77c000000000000000000015",
+                              "slug": "listen-for-context",
+                              "title": "Listen for context",
+                              "summary": "Test the story behind the result.",
+                              "body": "Ask what constraints, tradeoffs, or information shaped the work. Reflect the answer before adding your recommendation so context can genuinely alter the plan.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                              "durationMinutes": 8
+                            },
+                            {
+                              "id": "77c000000000000000000016",
+                              "slug": "agree-the-follow-up",
+                              "title": "Agree the follow-up",
+                              "summary": "Leave with one next action and a check-in.",
+                              "body": "Summarize what each person will do and set a proportionate review point. A brief written note prevents two reasonable memories from becoming different commitments.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                              "durationMinutes": 8
+                            }
+                          ]
+                        }
+                      ],
+                      "updatedAt": "2026-08-28T10:00:00.000Z"
+                    },
+                    {
+                      "id": "77d000000000000000000003",
+                      "slug": "write-briefs-that-move-work",
+                      "title": "Write briefs that move work",
+                      "summary": "Turn research into a direct argument that helps a specific reader make a sound decision.",
+                      "level": "intermediate",
+                      "durationMinutes": 38,
+                      "published": true,
+                      "modules": [
+                        {
+                          "id": "77b000000000000000000007",
+                          "title": "Find the argument",
+                          "lessons": [
+                            {
+                              "id": "77c000000000000000000017",
+                              "slug": "identify-the-reader-s-decision",
+                              "title": "Identify the reader's decision",
+                              "summary": "Write toward the action the reader must take.",
+                              "body": "Name the reader, their decision, and the evidence they need. Remove background that does not change that decision, even when the research was expensive.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                              "durationMinutes": 8
+                            },
+                            {
+                              "id": "77c000000000000000000018",
+                              "slug": "build-an-evidence-spine",
+                              "title": "Build an evidence spine",
+                              "summary": "Order facts so each supports the next claim.",
+                              "body": "Place the governing claim first, then arrange evidence from decisive to supporting. Use headings that state conclusions instead of merely naming topics.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                              "durationMinutes": 8
+                            }
+                          ]
+                        },
+                        {
+                          "id": "77b000000000000000000008",
+                          "title": "Edit for use",
+                          "lessons": [
+                            {
+                              "id": "77c000000000000000000019",
+                              "slug": "cut-the-warm-up",
+                              "title": "Cut the warm-up",
+                              "summary": "Reach the material point in the opening lines.",
+                              "body": "Delete throat-clearing and move the main claim to the first paragraph. Give context after the reader knows why it matters.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                              "durationMinutes": 8
+                            },
+                            {
+                              "id": "77c00000000000000000001a",
+                              "slug": "test-every-sentence",
+                              "title": "Test every sentence",
+                              "summary": "Make each sentence earn its place.",
+                              "body": "Check whether a sentence adds evidence, explains consequence, or guides action. Combine repetition and replace abstract nouns with the people and actions involved.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                              "durationMinutes": 8
+                            }
+                          ]
+                        }
+                      ],
+                      "updatedAt": "2026-08-24T10:00:00.000Z"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/CourseCollectionEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/courses/{slug}": {
+      "get": {
+        "summary": "Get a course syllabus",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": true,
+            "name": "slug",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The requested course.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "id": "77d000000000000000000001",
+                    "slug": "facilitate-decision-ready-meetings",
+                    "title": "Facilitate decision-ready meetings",
+                    "summary": "Design and lead meetings that produce a clear decision, owned actions, and a durable record.",
+                    "level": "intermediate",
+                    "durationMinutes": 142,
+                    "published": true,
+                    "modules": [
+                      {
+                        "id": "77b000000000000000000001",
+                        "title": "Frame the decision",
+                        "lessons": [
+                          {
+                            "id": "77c000000000000000000001",
+                            "slug": "name-the-decision",
+                            "title": "Name the decision",
+                            "summary": "Turn a broad topic into a decision someone can make.",
+                            "body": "A useful meeting begins with a decision statement, not a topic label. Name the actor, the choice, and the deadline in one line. If the sentence cannot be answered, narrow it until the group knows what done means.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                            "durationMinutes": 8
+                          },
+                          {
+                            "id": "77c000000000000000000002",
+                            "slug": "choose-the-decision-owner",
+                            "title": "Choose the decision owner",
+                            "summary": "Separate advice from final accountability.",
+                            "body": "The decision owner listens to the room and accepts the consequence of the call. State that role before invitations go out. Contributors can then prepare evidence without mistaking attendance for shared veto power.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                            "durationMinutes": 8
+                          },
+                          {
+                            "id": "77c000000000000000000003",
+                            "slug": "set-evidence-thresholds",
+                            "title": "Set evidence thresholds",
+                            "summary": "Agree on what must be known before the room meets.",
+                            "body": "List the two or three facts that could materially change the choice. Give each fact a source and a cutoff time. Everything else belongs in background reading or a later investigation, not in the live decision window.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                            "durationMinutes": 8
+                          },
+                          {
+                            "id": "77c000000000000000000004",
+                            "slug": "write-the-invitation",
+                            "title": "Write the invitation",
+                            "summary": "Make preparation and expected output explicit.",
+                            "body": "Lead with the decision sentence, owner, and end time. Then assign preparation by name and link only the source material needed for the call. A recipient should know why they are present before opening the calendar event.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                            "durationMinutes": 8
+                          }
+                        ]
+                      },
+                      {
+                        "id": "77b000000000000000000002",
+                        "title": "Shape the room",
+                        "lessons": [
+                          {
+                            "id": "77c000000000000000000005",
+                            "slug": "invite-by-contribution",
+                            "title": "Invite by contribution",
+                            "summary": "Build the smallest group that contains the needed evidence.",
+                            "body": "For each attendee, finish the phrase: this person is here to provide. Remove observers who have no named contribution and offer them the written outcome instead. A smaller room gives every voice a clear reason to speak.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                            "durationMinutes": 8
+                          },
+                          {
+                            "id": "77c000000000000000000006",
+                            "slug": "design-the-agenda-backwards",
+                            "title": "Design the agenda backwards",
+                            "summary": "Allocate time from the required decision back to context.",
+                            "body": "Reserve the final third for options, objections, and the explicit call. Place evidence before debate and keep status updates outside the session. Backward planning protects the decision from being crowded out by presentation.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                            "durationMinutes": 8
+                          },
+                          {
+                            "id": "77c000000000000000000007",
+                            "slug": "surface-disagreement-early",
+                            "title": "Surface disagreement early",
+                            "summary": "Collect objections before positions harden in the room.",
+                            "body": "Ask contributors to submit the strongest risk or counterexample with their preparation. Cluster repeated objections and put the material ones near the start. People engage more honestly when disagreement is expected rather than treated as disruption.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                            "durationMinutes": 8
+                          },
+                          {
+                            "id": "77c000000000000000000008",
+                            "slug": "prepare-the-decision-record",
+                            "title": "Prepare the decision record",
+                            "summary": "Open a durable record before discussion begins.",
+                            "body": "Create headings for context, options, evidence, decision, owner, and review date. Share the record on screen and write into it as the room converges. The artifact becomes the meeting's output, not a reconstruction made hours later.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                            "durationMinutes": 8
+                          }
+                        ]
+                      },
+                      {
+                        "id": "77b000000000000000000003",
+                        "title": "Facilitate the choice",
+                        "lessons": [
+                          {
+                            "id": "77c000000000000000000009",
+                            "slug": "open-with-the-contract",
+                            "title": "Open with the contract",
+                            "summary": "Restate the purpose, roles, and time boundary.",
+                            "body": "Use the first minute to name the decision, owner, contributors, and scheduled finish. Confirm whether any new constraint changes the contract. This short reset prevents the room from drifting toward a different problem.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                            "durationMinutes": 8
+                          },
+                          {
+                            "id": "77c00000000000000000000a",
+                            "slug": "move-from-facts-to-options",
+                            "title": "Move from facts to options",
+                            "summary": "Keep evidence review distinct from advocacy.",
+                            "body": "First ask what the evidence says and where confidence is weak. Only then compare options against the agreed thresholds. Separating these moves makes it easier to challenge an interpretation without turning the exchange into a contest of preferences.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                            "durationMinutes": 8
+                          },
+                          {
+                            "id": "77c00000000000000000000b",
+                            "slug": "test-the-leading-option",
+                            "title": "Test the leading option",
+                            "summary": "Invite the strongest practical objection before deciding.",
+                            "body": "Ask one contributor to argue why the leading option could fail and another to name the earliest warning signal. Resolve only objections that change the choice. Record the rest as monitored risks with an owner.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                            "durationMinutes": 8
+                          },
+                          {
+                            "id": "77c00000000000000000000c",
+                            "slug": "call-the-decision",
+                            "title": "Call the decision",
+                            "summary": "Make the owner state the choice and immediate consequence.",
+                            "body": "The owner should say the selected option, why it cleared the threshold, and what begins next. If the call is deferred, name the missing evidence, its owner, and a new deadline. Ambiguous endings create invisible rework.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                            "durationMinutes": 8
+                          }
+                        ]
+                      },
+                      {
+                        "id": "77b000000000000000000004",
+                        "title": "Close the loop",
+                        "lessons": [
+                          {
+                            "id": "77c00000000000000000000d",
+                            "slug": "assign-the-first-actions",
+                            "title": "Assign the first actions",
+                            "summary": "Translate the decision into named, dated work.",
+                            "body": "Capture only the first actions needed to make the decision real. Each action gets one owner and a date, even when several people contribute. Read the assignments aloud so silence cannot be mistaken for commitment.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                            "durationMinutes": 8
+                          },
+                          {
+                            "id": "77c00000000000000000000e",
+                            "slug": "publish-the-record",
+                            "title": "Publish the record",
+                            "summary": "Send a concise outcome to attendees and affected colleagues.",
+                            "body": "Within the working day, publish the decision sentence, rationale, material risks, and first actions. Link the complete record for detail. People who did not attend should be able to act without requesting a second meeting.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                            "durationMinutes": 8
+                          },
+                          {
+                            "id": "77c00000000000000000000f",
+                            "slug": "set-a-review-trigger",
+                            "title": "Set a review trigger",
+                            "summary": "Choose when evidence should reopen the decision.",
+                            "body": "Use a date, metric threshold, or external event as the review trigger. Avoid vague promises to revisit later. A visible trigger lets the team commit now while preserving a rational path for changing course.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                            "durationMinutes": 8
+                          },
+                          {
+                            "id": "77c000000000000000000010",
+                            "slug": "improve-the-next-meeting",
+                            "title": "Improve the next meeting",
+                            "summary": "Use one observable signal to refine the process.",
+                            "body": "Ask whether the decision was clear, whether the right evidence arrived, and whether every attendee contributed. Choose one adjustment for the next session rather than collecting a long retrospective list that nobody applies.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                            "durationMinutes": 8
+                          }
+                        ]
+                      }
+                    ],
+                    "updatedAt": "2026-09-02T10:00:00.000Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/CourseEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The slug is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The course does not exist.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "COURSE_NOT_FOUND",
+                    "message": "Course not found.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/courses/{id}/content": {
+      "patch": {
+        "summary": "Update a course and syllabus",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{24}$"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 120
+                  },
+                  "summary": {
+                    "type": "string",
+                    "minLength": 20,
+                    "maxLength": 500
+                  },
+                  "modules": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "lessons": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "slug": {
+                                "type": "string"
+                              },
+                              "title": {
+                                "type": "string"
+                              },
+                              "summary": {
+                                "type": "string"
+                              },
+                              "body": {
+                                "type": "string"
+                              },
+                              "durationMinutes": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "slug",
+                              "title",
+                              "summary",
+                              "body",
+                              "durationMinutes"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "minItems": 1
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "title",
+                        "lessons"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 1
+                  },
+                  "updatedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "title",
+                  "summary",
+                  "modules",
+                  "updatedAt"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated course.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "id": "77d000000000000000000001",
+                    "slug": "facilitate-decision-ready-meetings",
+                    "title": "Facilitate decision-ready meetings",
+                    "summary": "Design and lead meetings that produce a clear decision, owned actions, and a durable record.",
+                    "level": "intermediate",
+                    "durationMinutes": 142,
+                    "published": true,
+                    "modules": [
+                      {
+                        "id": "77b000000000000000000001",
+                        "title": "Frame the decision",
+                        "lessons": [
+                          {
+                            "id": "77c000000000000000000001",
+                            "slug": "name-the-decision",
+                            "title": "Name the decision",
+                            "summary": "Turn a broad topic into a decision someone can make.",
+                            "body": "A useful meeting begins with a decision statement, not a topic label. Name the actor, the choice, and the deadline in one line. If the sentence cannot be answered, narrow it until the group knows what done means.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                            "durationMinutes": 8
+                          },
+                          {
+                            "id": "77c000000000000000000002",
+                            "slug": "choose-the-decision-owner",
+                            "title": "Choose the decision owner",
+                            "summary": "Separate advice from final accountability.",
+                            "body": "The decision owner listens to the room and accepts the consequence of the call. State that role before invitations go out. Contributors can then prepare evidence without mistaking attendance for shared veto power.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                            "durationMinutes": 8
+                          },
+                          {
+                            "id": "77c000000000000000000003",
+                            "slug": "set-evidence-thresholds",
+                            "title": "Set evidence thresholds",
+                            "summary": "Agree on what must be known before the room meets.",
+                            "body": "List the two or three facts that could materially change the choice. Give each fact a source and a cutoff time. Everything else belongs in background reading or a later investigation, not in the live decision window.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                            "durationMinutes": 8
+                          },
+                          {
+                            "id": "77c000000000000000000004",
+                            "slug": "write-the-invitation",
+                            "title": "Write the invitation",
+                            "summary": "Make preparation and expected output explicit.",
+                            "body": "Lead with the decision sentence, owner, and end time. Then assign preparation by name and link only the source material needed for the call. A recipient should know why they are present before opening the calendar event.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                            "durationMinutes": 8
+                          }
+                        ]
+                      },
+                      {
+                        "id": "77b000000000000000000002",
+                        "title": "Shape the room",
+                        "lessons": [
+                          {
+                            "id": "77c000000000000000000005",
+                            "slug": "invite-by-contribution",
+                            "title": "Invite by contribution",
+                            "summary": "Build the smallest group that contains the needed evidence.",
+                            "body": "For each attendee, finish the phrase: this person is here to provide. Remove observers who have no named contribution and offer them the written outcome instead. A smaller room gives every voice a clear reason to speak.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                            "durationMinutes": 8
+                          },
+                          {
+                            "id": "77c000000000000000000006",
+                            "slug": "design-the-agenda-backwards",
+                            "title": "Design the agenda backwards",
+                            "summary": "Allocate time from the required decision back to context.",
+                            "body": "Reserve the final third for options, objections, and the explicit call. Place evidence before debate and keep status updates outside the session. Backward planning protects the decision from being crowded out by presentation.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                            "durationMinutes": 8
+                          },
+                          {
+                            "id": "77c000000000000000000007",
+                            "slug": "surface-disagreement-early",
+                            "title": "Surface disagreement early",
+                            "summary": "Collect objections before positions harden in the room.",
+                            "body": "Ask contributors to submit the strongest risk or counterexample with their preparation. Cluster repeated objections and put the material ones near the start. People engage more honestly when disagreement is expected rather than treated as disruption.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                            "durationMinutes": 8
+                          },
+                          {
+                            "id": "77c000000000000000000008",
+                            "slug": "prepare-the-decision-record",
+                            "title": "Prepare the decision record",
+                            "summary": "Open a durable record before discussion begins.",
+                            "body": "Create headings for context, options, evidence, decision, owner, and review date. Share the record on screen and write into it as the room converges. The artifact becomes the meeting's output, not a reconstruction made hours later.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                            "durationMinutes": 8
+                          }
+                        ]
+                      },
+                      {
+                        "id": "77b000000000000000000003",
+                        "title": "Facilitate the choice",
+                        "lessons": [
+                          {
+                            "id": "77c000000000000000000009",
+                            "slug": "open-with-the-contract",
+                            "title": "Open with the contract",
+                            "summary": "Restate the purpose, roles, and time boundary.",
+                            "body": "Use the first minute to name the decision, owner, contributors, and scheduled finish. Confirm whether any new constraint changes the contract. This short reset prevents the room from drifting toward a different problem.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                            "durationMinutes": 8
+                          },
+                          {
+                            "id": "77c00000000000000000000a",
+                            "slug": "move-from-facts-to-options",
+                            "title": "Move from facts to options",
+                            "summary": "Keep evidence review distinct from advocacy.",
+                            "body": "First ask what the evidence says and where confidence is weak. Only then compare options against the agreed thresholds. Separating these moves makes it easier to challenge an interpretation without turning the exchange into a contest of preferences.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                            "durationMinutes": 8
+                          },
+                          {
+                            "id": "77c00000000000000000000b",
+                            "slug": "test-the-leading-option",
+                            "title": "Test the leading option",
+                            "summary": "Invite the strongest practical objection before deciding.",
+                            "body": "Ask one contributor to argue why the leading option could fail and another to name the earliest warning signal. Resolve only objections that change the choice. Record the rest as monitored risks with an owner.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                            "durationMinutes": 8
+                          },
+                          {
+                            "id": "77c00000000000000000000c",
+                            "slug": "call-the-decision",
+                            "title": "Call the decision",
+                            "summary": "Make the owner state the choice and immediate consequence.",
+                            "body": "The owner should say the selected option, why it cleared the threshold, and what begins next. If the call is deferred, name the missing evidence, its owner, and a new deadline. Ambiguous endings create invisible rework.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                            "durationMinutes": 8
+                          }
+                        ]
+                      },
+                      {
+                        "id": "77b000000000000000000004",
+                        "title": "Close the loop",
+                        "lessons": [
+                          {
+                            "id": "77c00000000000000000000d",
+                            "slug": "assign-the-first-actions",
+                            "title": "Assign the first actions",
+                            "summary": "Translate the decision into named, dated work.",
+                            "body": "Capture only the first actions needed to make the decision real. Each action gets one owner and a date, even when several people contribute. Read the assignments aloud so silence cannot be mistaken for commitment.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                            "durationMinutes": 8
+                          },
+                          {
+                            "id": "77c00000000000000000000e",
+                            "slug": "publish-the-record",
+                            "title": "Publish the record",
+                            "summary": "Send a concise outcome to attendees and affected colleagues.",
+                            "body": "Within the working day, publish the decision sentence, rationale, material risks, and first actions. Link the complete record for detail. People who did not attend should be able to act without requesting a second meeting.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                            "durationMinutes": 8
+                          },
+                          {
+                            "id": "77c00000000000000000000f",
+                            "slug": "set-a-review-trigger",
+                            "title": "Set a review trigger",
+                            "summary": "Choose when evidence should reopen the decision.",
+                            "body": "Use a date, metric threshold, or external event as the review trigger. Avoid vague promises to revisit later. A visible trigger lets the team commit now while preserving a rational path for changing course.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                            "durationMinutes": 8
+                          },
+                          {
+                            "id": "77c000000000000000000010",
+                            "slug": "improve-the-next-meeting",
+                            "title": "Improve the next meeting",
+                            "summary": "Use one observable signal to refine the process.",
+                            "body": "Ask whether the decision was clear, whether the right evidence arrived, and whether every attendee contributed. Choose one adjustment for the next session rather than collecting a long retrospective list that nobody applies.\n\nPause with a current meeting from your calendar. Write one sentence you can use, name the person who must respond, and decide what evidence would change the next step. Keep this note beside the invitation so the method becomes part of the actual work.",
+                            "durationMinutes": 8
+                          }
+                        ]
+                      }
+                    ],
+                    "updatedAt": "2026-09-02T10:00:00.000Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/CourseEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The course input is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The course does not exist.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "COURSE_NOT_FOUND",
+                    "message": "Course not found.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The course token is stale.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "COURSE_CONFLICT",
+                    "message": "This course changed after you opened it. Load the latest course and try again.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/learners": {
+      "get": {
+        "summary": "List learners",
+        "responses": {
+          "200": {
+            "description": "The learners.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": [
+                    {
+                      "id": "77a000000000000000000001",
+                      "name": "Mara Ellison",
+                      "email": "mara@example.test",
+                      "initials": "ME",
+                      "color": "sage"
+                    },
+                    {
+                      "id": "77a000000000000000000002",
+                      "name": "Dev Shah",
+                      "email": "dev@example.test",
+                      "initials": "DS",
+                      "color": "clay"
+                    },
+                    {
+                      "id": "77a000000000000000000003",
+                      "name": "Nia Brooks",
+                      "email": "nia@example.test",
+                      "initials": "NB",
+                      "color": "blue"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/LearnerCollectionEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/enrollments": {
+      "get": {
+        "summary": "List learner enrollments",
+        "parameters": [
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{24}$"
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    ""
+                  ]
+                }
+              ],
+              "default": ""
+            },
+            "required": false,
+            "name": "learnerId",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The learner enrollments.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": [
+                    {
+                      "id": "77e000000000000000000001",
+                      "courseId": "77d000000000000000000001",
+                      "learnerId": "77a000000000000000000001",
+                      "enrolledAt": "2026-08-20T09:00:00.000Z"
+                    },
+                    {
+                      "id": "77e000000000000000000002",
+                      "courseId": "77d000000000000000000001",
+                      "learnerId": "77a000000000000000000002",
+                      "enrolledAt": "2026-08-26T09:00:00.000Z"
+                    },
+                    {
+                      "id": "77e000000000000000000003",
+                      "courseId": "77d000000000000000000002",
+                      "learnerId": "77a000000000000000000002",
+                      "enrolledAt": "2026-08-18T09:00:00.000Z"
+                    },
+                    {
+                      "id": "77e000000000000000000004",
+                      "courseId": "77d000000000000000000003",
+                      "learnerId": "77a000000000000000000003",
+                      "enrolledAt": "2026-08-12T09:00:00.000Z"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/EnrollmentCollectionEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The query is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Enroll in a course",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "courseId": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{24}$"
+                  },
+                  "learnerId": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{24}$"
+                  }
+                },
+                "required": [
+                  "courseId",
+                  "learnerId"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The created enrollment.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "id": "77e000000000000000000001",
+                    "courseId": "77d000000000000000000001",
+                    "learnerId": "77a000000000000000000001",
+                    "enrolledAt": "2026-08-20T09:00:00.000Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/EnrollmentEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The enrollment is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The course or learner does not exist.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "COURSE_NOT_FOUND",
+                    "message": "Course not found.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The learner is already enrolled.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "ALREADY_ENROLLED",
+                    "message": "This learner is already enrolled in the course.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/progress": {
+      "get": {
+        "summary": "List computed course progress",
+        "parameters": [
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{24}$"
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    ""
+                  ]
+                }
+              ],
+              "default": ""
+            },
+            "required": false,
+            "name": "learnerId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{24}$"
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    ""
+                  ]
+                }
+              ],
+              "default": ""
+            },
+            "required": false,
+            "name": "courseId",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Computed progress for matching enrollments.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": [
+                    {
+                      "enrollmentId": "77e000000000000000000001",
+                      "completedLessonIds": [
+                        "77c000000000000000000001",
+                        "77c000000000000000000002",
+                        "77c000000000000000000003",
+                        "77c000000000000000000004",
+                        "77c000000000000000000005"
+                      ],
+                      "updatedAt": "2026-09-02T11:00:00.000Z",
+                      "learnerId": "77a000000000000000000001",
+                      "courseId": "77d000000000000000000001",
+                      "completedCount": 5,
+                      "totalLessons": 16,
+                      "percent": 31
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/CourseProgressCollectionEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The query is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/progress/complete": {
+      "post": {
+        "summary": "Mark one lesson complete",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "enrollmentId": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{24}$"
+                  },
+                  "lessonId": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{24}$"
+                  }
+                },
+                "required": [
+                  "enrollmentId",
+                  "lessonId"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated course progress.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "enrollmentId": "77e000000000000000000001",
+                    "completedLessonIds": [
+                      "77c000000000000000000001",
+                      "77c000000000000000000002",
+                      "77c000000000000000000003",
+                      "77c000000000000000000004",
+                      "77c000000000000000000005"
+                    ],
+                    "updatedAt": "2026-09-02T11:00:00.000Z",
+                    "learnerId": "77a000000000000000000001",
+                    "courseId": "77d000000000000000000001",
+                    "completedCount": 5,
+                    "totalLessons": 16,
+                    "percent": 31
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/CourseProgressEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The completion input is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The enrollment or lesson does not exist.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "COURSE_NOT_FOUND",
+                    "message": "Course not found.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notes/{id}": {
+      "get": {
+        "summary": "Get a note",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{24}$"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The requested note.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "id": "65a000000000000000000001",
+                    "title": "Release checklist",
+                    "body": "Confirm the migration, publish the release notes, and watch readiness after deploy.",
+                    "pinned": true,
+                    "createdAt": "2026-08-31T09:00:00.000Z",
+                    "updatedAt": "2026-09-03T08:45:00.000Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/NoteEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The note identifier is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The note does not exist.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "NOTE_NOT_FOUND",
+                    "message": "Note not found.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "summary": "Update a note",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{24}$"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "body": {
+                    "type": "string",
+                    "maxLength": 10000,
+                    "default": ""
+                  },
+                  "pinned": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "updatedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "updatedAt"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated note.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "id": "65a000000000000000000001",
+                    "title": "Release checklist",
+                    "body": "Confirm the migration, publish the release notes, and watch readiness after deploy.",
+                    "pinned": true,
+                    "createdAt": "2026-08-31T09:00:00.000Z",
+                    "updatedAt": "2026-09-03T08:45:00.000Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/NoteEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The note does not exist.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "NOTE_NOT_FOUND",
+                    "message": "Note not found.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The update token is stale.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "NOTE_CONFLICT",
+                    "message": "This note changed after you opened it. Review the latest version and try again.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete a note",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{24}$"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The note was deleted."
+          },
+          "400": {
+            "description": "The note identifier is invalid.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Check the highlighted fields.",
+                    "fields": {
+                      "title": [
+                        "Enter a title"
+                      ]
+                    },
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The note does not exist.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "NOTE_NOT_FOUND",
+                    "message": "Note not found.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The request failed internally.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "The request could not be completed.",
+                    "requestId": "01J6N4Q0XK0P6H0Q7K4C1J6A9M"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "webhooks": {}
+}
