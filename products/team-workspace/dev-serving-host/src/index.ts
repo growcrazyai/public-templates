@@ -3,7 +3,9 @@ import path from "node:path";
 import os from "node:os";
 import net from "node:net";
 import { createHash, randomUUID } from "node:crypto";
-import { spawn, spawnSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
+import { artifactDigest } from "./runtime-evidence";
+import { markStartupReady, prepareStartup, startCapturedProcess, type StartupInvocation } from "./startup-evidence";
 import { z } from "zod";
 import * as pulumi from "@pulumi/pulumi";
 import {
@@ -103,8 +105,22 @@ function custodyDir(componentName: string): string {
 }
 
 const CLAIM_FILE = "mutation-claim.json";
+const CLAIM_PROTOCOL = "sdlc-component-mutation-v1";
+const CLAIM_CANDIDATE_PREFIX = "claim-candidate-";
 const MUTATION_UNPROVEN = "e2b-local-component-mutation-unproven";
 const MUTATION_UNRESOLVED = "e2b-local-component-mutation-unresolved";
+const CLAIM_RECLAIMED = "e2b-local-component-mutation-claim-reclaimed";
+const PROC_STAT_START_FIELD_INDEX = 19;
+
+const MutationClaimSchema = z.object({
+  protocol: z.literal(CLAIM_PROTOCOL),
+  component: z.string().min(1),
+  sandbox_id: z.string().min(1),
+  owner_nonce: z.string().min(1),
+  mutator_pid: z.number().int().positive(),
+  mutator_start: z.string().min(1).nullable(),
+}).strict();
+type MutationClaim = z.infer<typeof MutationClaimSchema>;
 
 function syncDirectory(directory: string): void {
   const fd = fs.openSync(directory, "r");
@@ -128,30 +144,93 @@ function claimAbsent(componentName: string): boolean {
   }
 }
 
-function acquireClaim(componentName: string, world: SandboxWorld): string {
-  const dir = custodyDir(componentName);
-  const value = JSON.stringify({
-    protocol: "sdlc-component-mutation-v1", component: componentName,
-    sandbox_id: world.sandboxId, owner_nonce: randomUUID(),
-  });
-  let fd: number;
+export function procStatStartMarker(stat: string): string {
+  const marker = stat.slice(stat.lastIndexOf(")") + 2).split(" ")[PROC_STAT_START_FIELD_INDEX];
+  if (!marker) throw new Error(MUTATION_UNPROVEN);
+  return marker;
+}
+
+function startMarkerOf(pid: number): string | null {
   try {
-    fs.mkdirSync(dir, { recursive: true });
-    fd = fs.openSync(path.join(dir, CLAIM_FILE), "wx", 0o600);
+    return procStatStartMarker(fs.readFileSync(`/proc/${pid}/stat`, "utf8"));
+  } catch {
+    return null;
+  }
+}
+
+function mutatorPresent(claim: MutationClaim): boolean {
+  try {
+    process.kill(claim.mutator_pid, LIVENESS_PROBE_SIGNAL);
   } catch (error) {
-    const refusal = (error as NodeJS.ErrnoException).code === "EEXIST"
-      ? MUTATION_UNRESOLVED : MUTATION_UNPROVEN;
-    throw new Error(`${refusal}: ${componentName}`);
+    if ((error as NodeJS.ErrnoException).code === "ESRCH") return false;
+  }
+  if (claim.mutator_start === null) return true;
+  const marker = startMarkerOf(claim.mutator_pid);
+  return marker === null || marker === claim.mutator_start;
+}
+
+function reclaimClaim(componentName: string, world: SandboxWorld, candidate: string, value: string): void {
+  const dir = custodyDir(componentName);
+  const file = path.join(dir, CLAIM_FILE);
+  let claim: MutationClaim;
+  try {
+    if (!fs.lstatSync(file).isFile()) throw new Error(MUTATION_UNRESOLVED);
+    claim = MutationClaimSchema.parse(JSON.parse(fs.readFileSync(file, "utf8")));
+  } catch {
+    throw new Error(`${MUTATION_UNRESOLVED}: ${componentName}`);
+  }
+  if (claim.component !== componentName ||
+      (claim.sandbox_id === world.sandboxId && mutatorPresent(claim))) {
+    throw new Error(`${MUTATION_UNRESOLVED}: ${componentName}`);
   }
   try {
-    fs.writeFileSync(fd, value);
-    fs.fsyncSync(fd);
+    fs.renameSync(candidate, file);
+    if (fs.readFileSync(file, "utf8") !== value) throw new Error(MUTATION_UNRESOLVED);
     syncDirectory(dir);
-    syncDirectory(PROCESS_CUSTODY_ROOT);
+  } catch {
+    throw new Error(`${MUTATION_UNRESOLVED}: ${componentName}`);
+  }
+  console.error(`${CLAIM_RECLAIMED}: ${componentName}`);
+}
+
+function acquireClaim(componentName: string, world: SandboxWorld): string {
+  const dir = custodyDir(componentName);
+  const nonce = randomUUID();
+  const value = JSON.stringify({
+    protocol: CLAIM_PROTOCOL,
+    component: componentName,
+    sandbox_id: world.sandboxId,
+    owner_nonce: nonce,
+    mutator_pid: process.pid,
+    mutator_start: startMarkerOf(process.pid),
+  });
+  const candidate = path.join(dir, `${CLAIM_CANDIDATE_PREFIX}${nonce}`);
+  try {
+    fs.mkdirSync(dir, { recursive: true });
+    durableWrite(candidate, value);
   } catch {
     throw new Error(`${MUTATION_UNPROVEN}: ${componentName}`);
-  } finally { fs.closeSync(fd); }
-  return value;
+  }
+  try {
+    try {
+      fs.linkSync(candidate, path.join(dir, CLAIM_FILE));
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "EEXIST") {
+        throw new Error(`${MUTATION_UNPROVEN}: ${componentName}`);
+      }
+      reclaimClaim(componentName, world, candidate, value);
+      return value;
+    }
+    try {
+      syncDirectory(dir);
+      syncDirectory(PROCESS_CUSTODY_ROOT);
+    } catch {
+      throw new Error(`${MUTATION_UNPROVEN}: ${componentName}`);
+    }
+    return value;
+  } finally {
+    fs.rmSync(candidate, { force: true });
+  }
 }
 
 function releaseClaim(componentName: string, owned: string): void {
@@ -301,8 +380,8 @@ export async function waitForStartup(pid: number, port: number, timeoutMs = 180_
   }
 }
 
-function boundedRestartScript(command: string): string {
-  return `attempt=0; while [ "$attempt" -lt ${RESTART_BUDGET} ]; do ${command}; attempt=$((attempt+1)); sleep ${RESTART_BACKOFF_SECONDS}; done`;
+export function boundedRestartScript(command: string, budget = RESTART_BUDGET, backoff = RESTART_BACKOFF_SECONDS): string {
+  return `attempt=0; while [ "$attempt" -lt ${budget} ]; do printf '{"event":"attempt","attempt":%s}\\n' "$attempt" >&3; { ${command}; } 3>&-; code=$?; printf '{"event":"exit","attempt":%s,"code":%s}\\n' "$attempt" "$code" >&3; attempt=$((attempt+1)); sleep ${backoff}; done`;
 }
 
 export async function realizeProcess(
@@ -310,25 +389,9 @@ export async function realizeProcess(
   releaseDir: string,
   command: string,
   environment: Record<string, string>,
+  invocation: StartupInvocation,
 ): Promise<number> {
-  const child = spawn("sh", ["-c", boundedRestartScript(command)], {
-    cwd: releaseDir,
-    detached: true,
-    stdio: "ignore",
-    env: environment,
-  });
-  await new Promise<void>((resolve, reject) => {
-    child.once("error", () => reject(new Error("e2b-local-startup-failed")));
-    child.once("spawn", () => resolve());
-  });
-  child.unref();
-  const pid = child.pid;
-  if (pid === undefined) {
-    throw new Error(
-      `${REFUSAL_ARTIFACT_NOT_LOCAL}: app component '${componentName}' produced no process`,
-    );
-  }
-  return pid;
+  return startCapturedProcess(invocation, releaseDir, boundedRestartScript(command), environment);
 }
 
 function recordCustody(componentName: string, pid: number, releaseIdentity: string, launch: string): void {
@@ -453,8 +516,11 @@ component.implement(REALIZATION_LABEL_E2B_LOCAL, {
       const owned = acquireClaim(componentName, world);
       let mutated = false;
       let staging: string | undefined;
+      let invocation: StartupInvocation | undefined;
       try {
-        staging = stageRelease(componentName, localArtifactPath(componentName, artifactInfo.artifact.uri));
+        const artifactPath = localArtifactPath(componentName, artifactInfo.artifact.uri);
+        const consumedDigest = artifactDigest(artifactPath);
+        staging = stageRelease(componentName, artifactPath);
         const workspace = workspaceOf(staging, componentName, world);
         const environment = processEnvironment({
           ...(envStore[componentName] ?? {}),
@@ -475,10 +541,13 @@ component.implement(REALIZATION_LABEL_E2B_LOCAL, {
           fs.rmSync(releaseDir, { recursive: true, force: true });
           fs.renameSync(staging, releaseDir);
           if (await listening(port)) throw new Error("e2b-local-serving-port-occupied");
-          const pid = await realizeProcess(componentName, releaseDir, command, environment);
+          invocation = prepareStartup(custodyDir(componentName), { component: componentName, release_identity: releaseIdentity, environment_identity: world.sandboxId, launch_identity: launch }, workspace.workspace_root, { artifactDigest: consumedDigest });
+          const pid = await realizeProcess(componentName, releaseDir, command, environment, invocation);
           recordCustody(componentName, pid, releaseIdentity, launch);
         }
         await waitForStartup(custodiedPid(componentName)!, port);
+        const startupDirectory = path.join(custodyDir(componentName), "startup");
+        if (invocation || fs.existsSync(path.join(startupDirectory, "identity.json"))) markStartupReady(invocation ?? { directory: startupDirectory });
         const entry = {
           [RECORD_RELEASE_IDENTITY]: releaseIdentity,
           [RECORD_ENVIRONMENT_IDENTITY]: world.sandboxId,

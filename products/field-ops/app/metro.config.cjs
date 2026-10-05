@@ -7,6 +7,7 @@ const config = getDefaultConfig(dirname(require.resolve("./package.json")));
 const enhance = config.server.enhanceMiddleware;
 config.server.enhanceMiddleware = (middleware, server) => {
   const next = enhance ? enhance(middleware, server) : middleware;
+  if (!process.env.API_URL) return next;
   const upstream = new URL(process.env.API_URL);
   if (!["http:", "https:"].includes(upstream.protocol) || upstream.username || upstream.password) {
     throw new Error("api-binding-invalid");

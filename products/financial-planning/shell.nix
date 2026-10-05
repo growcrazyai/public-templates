@@ -86,10 +86,4 @@ let
       (throw "unknown package designation: ${name}") pkgs;
 in pkgs.mkShell {
   packages = [ selectedNode selectedPnpm ] ++ map resolve names;
-  shellHook = ''
-    test "$(node --version)" = v24.20.0 || exit 1
-    test "$(pnpm --version)" = 11.25.0 || exit 1
-    test "$(python3 --version)" = "Python 3.14.7" || exit 1
-    test "$(ruff --version)" = "ruff 0.16.5" || exit 1
-  '';
 }

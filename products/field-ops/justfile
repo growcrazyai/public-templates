@@ -2,7 +2,7 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 
 gate-app:
     node scripts/check-boundary.mjs app
-    cd app && pnpm install --frozen-lockfile
+    cd app && CI=true pnpm install --frozen-lockfile
     cd app && pnpm run doctor
     cd app && pnpm lint
     cd app && pnpm typecheck
@@ -14,7 +14,7 @@ gate-app:
 
 gate-api:
     node scripts/check-boundary.mjs api
-    cd api && pnpm install --frozen-lockfile
+    cd api && CI=true pnpm install --frozen-lockfile
     cd api && pnpm typecheck
     cd api && pnpm test
     cd api && pnpm contract:check
@@ -26,9 +26,9 @@ gate-db:
 gate-seams:
     node scripts/check-boundary.mjs seam
     cmp api/contracts/openapi.json app/contracts/api.openapi.json
-    cd api && pnpm install --frozen-lockfile
+    cd api && CI=true pnpm install --frozen-lockfile
     cd api && pnpm build
-    cd seam && pnpm install --frozen-lockfile
+    cd seam && CI=true pnpm install --frozen-lockfile
     root="$(pwd)/$(mktemp -d .gate-tmp.XXXXXX)"; api_port="$(node -e "const n=require('net').createServer();n.listen(0,'127.0.0.1',()=>{console.log(n.address().port);n.close()})")"; api_pid=""; mongo_pid=""; cleanup() { if [[ -n "$api_pid" ]]; then kill "$api_pid" >/dev/null 2>&1 || true; wait "$api_pid" >/dev/null 2>&1 || true; fi; if [[ -n "$mongo_pid" ]]; then kill "$mongo_pid" >/dev/null 2>&1 || true; wait "$mongo_pid" >/dev/null 2>&1 || true; fi; rm -rf "$root"; }; trap cleanup EXIT; mongod --quiet --nounixsocket --dbpath "$root" --bind_ip 127.0.0.1 --port 0 --logpath "$root/mongod.log" & mongo_pid="$!"; db_port=""; for attempt in {1..80}; do if [[ -f "$root/mongod.log" ]]; then while IFS= read -r line; do if [[ "$line" == *'"msg":"Waiting for connections"'* ]]; then db_port="${line##*\"port\":}"; db_port="${db_port%%,*}"; fi; done < "$root/mongod.log"; fi; [[ -n "$db_port" ]] && break; sleep 0.1; done; [[ -n "$db_port" ]] || { cat "$root/mongod.log"; exit 1; }; (cd api && MONGO_URL="mongodb://127.0.0.1:$db_port/notes" pnpm seed); (cd api && MONGO_URL="mongodb://127.0.0.1:$db_port/notes" PORT="$api_port" LOG_LEVEL=silent node dist/src/server.js) & api_pid="$!"; ready=0; for attempt in {1..40}; do if node -e "fetch('http://127.0.0.1:$api_port/health/ready').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"; then ready=1; break; fi; sleep 0.25; done; [[ "$ready" == 1 ]] || { cat "$root/mongod.log"; exit 1; }; (cd seam && SEAM_API_URL="http://127.0.0.1:$api_port" pnpm test); (cd app && EXPO_PUBLIC_API_BASE_URL="http://127.0.0.1:$api_port" pnpm test:live)
 
 build-dev-serving-host:

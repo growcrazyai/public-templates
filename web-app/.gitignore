@@ -1,8 +1,0 @@
-dev-serving-host/dist.tgz
-dev-serving-host/dist/
-node_modules/
-web/dev-loop.tgz
-api/dev-loop.tgz
-db-dev-loop.tgz
-.mongo-data/
-resident-workspace.json

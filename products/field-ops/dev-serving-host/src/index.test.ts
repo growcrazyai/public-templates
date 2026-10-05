@@ -18,6 +18,7 @@ import component, {
   RECORD_RELEASE_IDENTITY,
   REFUSAL_SERVING_SURFACE_UNCONVEYED,
   REFUSAL_WORLD_NOT_SANDBOX,
+  procStatStartMarker,
   waitForStartup,
   listening,
 } from "./index";
@@ -412,6 +413,27 @@ describe("retirement completes before release replacement", () => {
 
 describe("exclusive component mutation", () => {
   const claimPath = (name: string) => path.join(PROCESS_CUSTODY_ROOT, name, "mutation-claim.json");
+  const deadMutatorPid = () => spawnSync("sh", ["-c", "exit 0"]).pid!;
+  const spawnLongLived = () => {
+    const child = spawn("sleep", ["300"], { detached: true, stdio: "ignore" });
+    child.unref();
+    seededPids.push(child.pid!);
+    return child.pid!;
+  };
+  function writeClaim(name: string, overrides: Record<string, unknown> = {}): string {
+    fs.mkdirSync(path.dirname(claimPath(name)), { recursive: true });
+    const value = JSON.stringify({
+      protocol: "sdlc-component-mutation-v1",
+      component: name,
+      sandbox_id: SANDBOX_ID,
+      owner_nonce: "stale-owner",
+      mutator_pid: deadMutatorPid(),
+      mutator_start: null,
+      ...overrides,
+    });
+    fs.writeFileSync(claimPath(name), value);
+    return value;
+  }
 
   test("existing claims refuse regardless of content and observations omit them", async () => {
     for (const content of ["", "{", JSON.stringify({ owner_pid: 99999999 })]) {
@@ -553,6 +575,105 @@ describe("exclusive component mutation", () => {
     } finally { hook.mockRestore(); }
     expect(fs.readFileSync(claimPath(name), "utf8")).toBe(replacement);
   });
+
+  test("a dead mutator's claim over a live current process is reclaimed without replacement", async () => {
+    const name = uniqueComponentName("reclaim-current");
+    const ctx = deployCtx(name, RELEASE_CURRENT);
+    await REALIZATION.upsertArtifacts!(ctx as never);
+    const pid = custodiedPid(name);
+    seededPids.push(pid);
+    writeClaim(name);
+    const account = spyOn(console, "error").mockImplementation(() => {});
+    let outputs: unknown;
+    let accounted: unknown[][] = [];
+    try {
+      outputs = await REALIZATION.upsertArtifacts!(ctx as never);
+    } finally {
+      accounted = account.mock.calls.slice();
+      account.mockRestore();
+    }
+    expect(custodiedPid(name)).toBe(pid);
+    expect(alive(pid)).toBe(true);
+    expect(fs.existsSync(claimPath(name))).toBe(false);
+    expect((outputs as Record<string, unknown>)[REALIZED_SERVING_ENDPOINTS]).toHaveProperty(name);
+    expect(accounted.some((call) =>
+      String(call[0]).includes(`e2b-local-component-mutation-claim-reclaimed: ${name}`))).toBe(true);
+  });
+
+  test("a dead mutator's claim over a dead served process is reclaimed and replaced", async () => {
+    const name = uniqueComponentName("reclaim-dead");
+    const ctx = deployCtx(name, RELEASE_CURRENT);
+    await REALIZATION.upsertArtifacts!(ctx as never);
+    const prior = custodiedPid(name);
+    process.kill(-prior, "SIGKILL");
+    await Bun.sleep(100);
+    writeClaim(name);
+    await REALIZATION.upsertArtifacts!(ctx as never);
+    const successor = custodiedPid(name);
+    seededPids.push(successor);
+    expect(successor).not.toBe(prior);
+    expect(alive(successor)).toBe(true);
+    expect(fs.existsSync(claimPath(name))).toBe(false);
+  }, 30000);
+
+  test("a claim naming a live mutator refuses and is untouched", async () => {
+    const name = uniqueComponentName("live-mutator");
+    const mutator = spawnLongLived();
+    const retained = writeClaim(name, { mutator_pid: mutator });
+    await expect(REALIZATION.upsertArtifacts!(deployCtx(name, RELEASE_CURRENT) as never))
+      .rejects.toThrow("e2b-local-component-mutation-unresolved");
+    expect(fs.readFileSync(claimPath(name), "utf8")).toBe(retained);
+    expect(alive(mutator)).toBe(true);
+  });
+
+  test("a stale claim from a foreign sandbox is reclaimed even while its mutator lives", async () => {
+    const name = uniqueComponentName("foreign-sandbox");
+    const mutator = spawnLongLived();
+    writeClaim(name, { sandbox_id: "another-sandbox", mutator_pid: mutator });
+    await REALIZATION.upsertArtifacts!(deployCtx(name, RELEASE_CURRENT) as never);
+    seededPids.push(custodiedPid(name));
+    expect(fs.existsSync(claimPath(name))).toBe(false);
+    expect(alive(mutator)).toBe(true);
+  });
+
+  test("a claim with a dead mutator and no custody is reclaimed", async () => {
+    const name = uniqueComponentName("mid-acquire");
+    writeClaim(name);
+    await REALIZATION.upsertArtifacts!(deployCtx(name, RELEASE_CURRENT) as never);
+    seededPids.push(custodiedPid(name));
+    expect(fs.existsSync(claimPath(name))).toBe(false);
+    expect(fs.existsSync(path.join(PROCESS_CUSTODY_ROOT, name, "record.json"))).toBe(true);
+  });
+
+  test("an unnamed listener refuses the port and nothing is retired", async () => {
+    const name = uniqueComponentName("unnamed-listener");
+    writeClaim(name);
+    const server = net.createServer();
+    await new Promise<void>((resolve) => server.listen(componentPort(name), "127.0.0.1", resolve));
+    try {
+      await expect(REALIZATION.upsertArtifacts!(deployCtx(name, RELEASE_CURRENT) as never))
+        .rejects.toThrow("e2b-local-serving-port-occupied");
+      expect(await listening(componentPort(name))).toBe(true);
+      expect(fs.existsSync(claimPath(name))).toBe(true);
+    } finally {
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
+  });
+
+  test.skipIf(process.platform !== "linux")("a mutator start-marker mismatch is judged absent", async () => {
+    const name = uniqueComponentName("pid-reuse");
+    const mutator = spawnLongLived();
+    writeClaim(name, { mutator_pid: mutator, mutator_start: "1" });
+    await REALIZATION.upsertArtifacts!(deployCtx(name, RELEASE_CURRENT) as never);
+    seededPids.push(custodiedPid(name));
+    expect(fs.existsSync(claimPath(name))).toBe(false);
+    expect(alive(mutator)).toBe(true);
+  });
+
+  test("the start marker is field 22 of a stat line with a hostile comm", () => {
+    const stat = "1234 (tmux: server (x)) S 1 1234 1234 0 -1 4194304 500 0 0 0 10 5 0 0 20 0 1 0 8675309 1000000 200 18446744073709551615 1 1 0 0 0 0 0 0 0 0 0 0 17 3 0 0 0 0 0";
+    expect(procStatStartMarker(stat)).toBe("8675309");
+  });
 });
 
 
@@ -574,6 +695,52 @@ describe("witnessed startup and application tools", () => {
     await expect(REALIZATION.upsertArtifacts!(ctx as never)).rejects.toThrow("e2b-local-startup-failed");
     expect(fs.existsSync(path.join(PROCESS_CUSTODY_ROOT, name, "mutation-claim.json"))).toBe(true);
     expect(fs.existsSync(path.join(PROCESS_CUSTODY_ROOT, name, "record.json"))).toBe(false);
+    const claim = JSON.parse(fs.readFileSync(path.join(PROCESS_CUSTODY_ROOT, name, "mutation-claim.json"), "utf8"));
+    expect(claim.protocol).toBe("sdlc-component-mutation-v1");
+    expect(claim.mutator_pid).toBe(process.pid);
+    expect(claim.sandbox_id).toBe(SANDBOX_ID);
+  });
+
+  test("a failed startup refuses retry while its mutator lives and recovers once it dies", async () => {
+    const name = uniqueComponentName("recover-startup");
+    const ctx = deployCtx(name, RELEASE_CURRENT);
+    ctx.deploymentConfigs[name] = { command: "exec /missing/sdlc-test-executable" };
+    await expect(REALIZATION.upsertArtifacts!(ctx as never)).rejects.toThrow("e2b-local-startup-failed");
+    const failedPid = custodiedPid(name);
+    expect(alive(failedPid)).toBe(false);
+    await expect(REALIZATION.upsertArtifacts!(deployCtx(name, RELEASE_CURRENT) as never))
+      .rejects.toThrow("e2b-local-component-mutation-unresolved");
+    const file = path.join(PROCESS_CUSTODY_ROOT, name, "mutation-claim.json");
+    const claim = JSON.parse(fs.readFileSync(file, "utf8"));
+    expect(claim.mutator_pid).toBe(process.pid);
+    claim.mutator_pid = spawnSync("sh", ["-c", "exit 0"]).pid!;
+    claim.mutator_start = null;
+    fs.writeFileSync(file, JSON.stringify(claim));
+    const corrected = deployCtx(name, RELEASE_CURRENT);
+    const results = await Promise.allSettled([
+      REALIZATION.upsertArtifacts!(corrected as never),
+      REALIZATION.upsertArtifacts!(corrected as never),
+    ]);
+    expect(results.filter((result) => result.status === "fulfilled")).toHaveLength(1);
+    expect(results.filter((result) => result.status === "rejected")).toHaveLength(1);
+    seededPids.push(custodiedPid(name));
+    expect(custodiedPid(name)).not.toBe(failedPid);
+    expect(fs.existsSync(file)).toBe(false);
+  });
+
+  test("a retained claim rewritten to another owner still refuses while the mutator lives", async () => {
+    const name = uniqueComponentName("recovery-owner");
+    const ctx = deployCtx(name, RELEASE_CURRENT);
+    ctx.deploymentConfigs[name] = { command: "exec /missing/sdlc-test-executable" };
+    await expect(REALIZATION.upsertArtifacts!(ctx as never)).rejects.toThrow("e2b-local-startup-failed");
+    const file = path.join(PROCESS_CUSTODY_ROOT, name, "mutation-claim.json");
+    const claim = JSON.parse(fs.readFileSync(file, "utf8"));
+    claim.owner_nonce = "other-owner";
+    fs.writeFileSync(file, JSON.stringify(claim));
+    const retained = fs.readFileSync(file, "utf8");
+    await expect(REALIZATION.upsertArtifacts!(deployCtx(name, RELEASE_CURRENT) as never))
+      .rejects.toThrow("e2b-local-component-mutation-unresolved");
+    expect(fs.readFileSync(file, "utf8")).toBe(retained);
   });
 
   test("a missing shell produces a handled spawn failure under the claim", async () => {
@@ -583,6 +750,15 @@ describe("witnessed startup and application tools", () => {
     await expect(REALIZATION.upsertArtifacts!(ctx as never)).rejects.toThrow("e2b-local-startup-failed");
     expect(fs.existsSync(path.join(PROCESS_CUSTODY_ROOT, name, "mutation-claim.json"))).toBe(true);
     expect(fs.existsSync(path.join(PROCESS_CUSTODY_ROOT, name, "record.json"))).toBe(false);
+  });
+
+  test("a retained claim of this live host refuses subsequent mutation", async () => {
+    const name = uniqueComponentName("unknown-custody");
+    const ctx = deployCtx(name, RELEASE_CURRENT);
+    ctx.buildArtifacts[name]!.artifact.uri = artifactUri(name, { runtime_path: "/missing/runtime" });
+    await expect(REALIZATION.upsertArtifacts!(ctx as never)).rejects.toThrow("e2b-local-startup-failed");
+    await expect(REALIZATION.upsertArtifacts!(deployCtx(name, RELEASE_CURRENT) as never))
+      .rejects.toThrow("e2b-local-component-mutation-unresolved");
   });
 
   test("a claim appearing during an asynchronous readiness probe hides the record", async () => {

@@ -50,9 +50,11 @@ A passing run means exactly that the checks that ran passed.
 `just gate` = `gate-web` + `gate-api` + `gate-db` + `gate-dev-serving-host` + `gate-seams`.
 Component gates are host-neutral and prove each slice alone (install, lint, typecheck,
 test, contract-check, build). The seams are proven once, in `gate-seams`, against services
-the gate starts itself. The platform's development loop runs each component's
-`build.dev-loop` recipe — which is exactly that component's gate — and releases onto the
-branch-declared serving host; the released endpoint is how work becomes visible.
+the gate starts itself. The platform runs each application component's `build.dev-loop`
+recipe to package its resident-workspace launcher, then releases it onto the declared
+serving host. Infrastructure builds use `build.bundle`. Serving starts framework watchers
+without preparation or quality gates; dependencies come from workspace preparation.
+Quality gates remain explicit verification. Component `watch` policy owns source triggers.
 
 ## 6. Capability map
 

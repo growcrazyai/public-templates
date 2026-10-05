@@ -47,8 +47,11 @@ that the checks that ran passed.
 `just gate` = `gate-site` + `gate-dev-serving-host` + `gate-seams`. The site gate proves the slice
 alone from a frozen install through its production output. The serving-host gate proves its bundle
 and realization tests. The seam gate builds once more, owns a temporary production server, checks
-every public surface, and tears the process down. The platform runs each component's command-only
-`build.dev-loop` gate before releasing the site onto the declared serving host.
+every public surface, and tears the process down. The platform runs the site's `build.dev-loop`
+recipe to package its resident-workspace launcher and releases it onto the declared serving
+host. Infrastructure uses `build.bundle`. Serving starts Astro's development watcher without
+preparation or quality gates; dependencies come from workspace preparation. Quality gates
+remain explicit verification. Component `watch` policy owns source triggers.
 
 ## 6. Capability map
 
